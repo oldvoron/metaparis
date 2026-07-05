@@ -4,10 +4,18 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import { palette } from '../../theme/tokens'
 import type { ParisLayers } from '../../lib/loadData'
 
+export interface ChoroplethState {
+  /** Hue for the active metric (one neutral hue per indicator, §8). */
+  color: string
+  /** Normalised intensity 0..1 per arrondissement code. */
+  intensity: Record<number, number>
+}
+
 interface MapViewProps {
   layers: ParisLayers
   selected: number | null
   onSelect: (code: number | null) => void
+  choropleth: ChoroplethState | null
 }
 
 const PARIS_BOUNDS: [[number, number], [number, number]] = [
@@ -20,10 +28,11 @@ const PARIS_BOUNDS: [[number, number], [number, number]] = [
  * pipeline layers on an archival-paper background. Quartiers are the
  * aggregated blocks; arrondissements carry selection.
  */
-export default function MapView({ layers, selected, onSelect }: MapViewProps) {
+export default function MapView({ layers, selected, onSelect, choropleth }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const selectedRef = useRef<number | null>(null)
+  const styleReadyRef = useRef(false)
   const onSelectRef = useRef(onSelect)
   onSelectRef.current = onSelect
 
@@ -107,6 +116,24 @@ export default function MapView({ layers, selected, onSelect }: MapViewProps) {
         source: 'water',
         paint: { 'fill-color': palette.water, 'fill-opacity': 0.9 },
       })
+      // Indicator choropleth: monochrome intensity within a single hue (§8).
+      map.addLayer({
+        id: 'arr-impact',
+        type: 'fill',
+        source: 'arrondissements',
+        paint: {
+          'fill-color': palette.graphite,
+          'fill-opacity': [
+            'interpolate',
+            ['linear'],
+            ['coalesce', ['feature-state', 'impact'], 0],
+            0,
+            0,
+            1,
+            0.62,
+          ],
+        },
+      })
       map.addLayer({
         id: 'arr-selected',
         type: 'fill',
@@ -153,6 +180,9 @@ export default function MapView({ layers, selected, onSelect }: MapViewProps) {
         const code = (hits[0]?.properties?.code as number | undefined) ?? null
         onSelectRef.current(code === selectedRef.current ? null : code)
       })
+
+      styleReadyRef.current = true
+      map.fire('metaparis.ready')
     })
 
     return () => {
@@ -167,7 +197,7 @@ export default function MapView({ layers, selected, onSelect }: MapViewProps) {
     const map = mapRef.current
     const previous = selectedRef.current
     selectedRef.current = selected
-    if (!map || !map.isStyleLoaded()) return
+    if (!map || !styleReadyRef.current) return
     if (previous !== null) {
       map.setFeatureState({ source: 'arrondissements', id: previous }, { selected: false })
     }
@@ -175,6 +205,22 @@ export default function MapView({ layers, selected, onSelect }: MapViewProps) {
       map.setFeatureState({ source: 'arrondissements', id: selected }, { selected: true })
     }
   }, [selected])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    const apply = () => {
+      map.setPaintProperty('arr-impact', 'fill-color', choropleth?.color ?? palette.graphite)
+      for (let code = 1; code <= 20; code++) {
+        map.setFeatureState(
+          { source: 'arrondissements', id: code },
+          { impact: choropleth?.intensity[code] ?? 0 },
+        )
+      }
+    }
+    if (styleReadyRef.current) apply()
+    else map.once('metaparis.ready', apply)
+  }, [choropleth])
 
   return <div ref={containerRef} className="map-container" data-testid="map" />
 }

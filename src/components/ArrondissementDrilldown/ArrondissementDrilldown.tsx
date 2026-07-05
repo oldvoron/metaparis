@@ -1,26 +1,33 @@
 import type { Baseline } from '../../lib/types'
+import type { EngineResult } from '../../scenario-engine/types'
+import { INDICATORS } from '../../scenario-engine/indicators'
+import { formatDelta } from '../../lib/format'
 
 interface DrilldownProps {
   baseline: Baseline
+  result: EngineResult
   selected: number | null
 }
 
 /**
- * Per-arrondissement drill-down (spec §5). Stage 2 shows baseline facts only;
- * the full indicator set with sourcing annotations arrives with the scenario
- * engine (stages 3–4).
+ * Per-arrondissement drill-down (spec §5): scenario deltas for the full
+ * indicator set. Spatial modulation is stage-3 placeholder weighting —
+ * flagged as such until stage 4 brings data-driven weights.
  */
-export default function ArrondissementDrilldown({ baseline, selected }: DrilldownProps) {
+export default function ArrondissementDrilldown({ baseline, result, selected }: DrilldownProps) {
   if (selected === null) {
     return (
       <aside className="drilldown">
-        <p className="drilldown-hint">Select an arrondissement on the map.</p>
+        <p className="drilldown-hint">
+          Select an arrondissement on the map for local scenario effects.
+        </p>
       </aside>
     )
   }
 
   const arr = baseline.arrondissements.find((a) => a.code === selected)
-  if (!arr) return null
+  const impact = result.arrondissements.find((a) => a.code === selected)
+  if (!arr || !impact) return null
   const populationSource = baseline.sources[arr.population.sourceId]
 
   return (
@@ -28,13 +35,34 @@ export default function ArrondissementDrilldown({ baseline, selected }: Drilldow
       <h2>{arr.name}</h2>
       <dl>
         <dt>Population</dt>
-        <dd className="data-value">{arr.population.value.toLocaleString('en')}</dd>
+        <dd className="data-value">
+          {arr.population.value.toLocaleString('en')}
+          <span className="source-inline">
+            {' '}
+            · {populationSource.publisher.split('—')[0].trim()} {populationSource.dataYear} ·{' '}
+            {arr.population.confidence}
+          </span>
+        </dd>
+      </dl>
+      <h3>Scenario deltas vs. baseline</h3>
+      <dl className="drill-indicators">
+        {INDICATORS.map((def) => {
+          const local = impact.perIndicator[def.id]
+          if (!local) return null
+          return (
+            <span key={def.id} className="drill-row">
+              <dt>{def.label}</dt>
+              <dd className="data-value">
+                {formatDelta(local, def.id === 'heatIsland' ? 2 : 1)} <small>{def.unit}</small>
+              </dd>
+            </span>
+          )
+        })}
       </dl>
       <p className="source-note">
-        {populationSource.publisher.split('—')[0].trim()}, {populationSource.dataYear} ·{' '}
-        {arr.population.confidence}
+        Local modulation: placeholder spatial weights (centre/periphery, Seine adjacency) —
+        replaced by data-driven weights in stage 4.
       </p>
-      <p className="drilldown-hint">Scenario indicators arrive in stage 3.</p>
     </aside>
   )
 }

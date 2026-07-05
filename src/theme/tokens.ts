@@ -27,6 +27,23 @@ export const palette = {
   flood: '#b4c3cb',
 } as const
 
+/**
+ * One neutral hue per indicator, displayed as monochrome intensity (§8).
+ * Hues are material identities (canopy is foliage, flood is river slate),
+ * never a good/bad scale — intensity encodes magnitude only.
+ */
+export const indicatorHues = {
+  modalCar: '#4a5258',
+  modalBike: '#4a5258',
+  modalTransit: '#4a5258',
+  modalWalk: '#4a5258',
+  airQuality: '#5b7285',
+  heatIsland: '#8a6a52',
+  canopyCover: '#5d7059',
+  floodExposure: '#54738a',
+  composite: '#75687e',
+} as const
+
 export const typography = {
   interface: "'Helvetica Neue', 'Arial', sans-serif",
   data: "'SF Mono', 'Menlo', 'Consolas', monospace",
