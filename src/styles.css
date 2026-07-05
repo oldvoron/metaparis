@@ -56,6 +56,43 @@ body {
   min-width: 0;
 }
 
+.map-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.axo-toggle {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 5;
+  background: var(--paper);
+  border: 1px solid var(--graphite);
+  font: inherit;
+  font-size: 0.72rem;
+  padding: 0.18rem 0.6rem;
+  cursor: pointer;
+  color: var(--graphite);
+}
+
+.axo-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.axo-note {
+  position: absolute;
+  top: 2.5rem;
+  right: 0.6rem;
+  z-index: 5;
+  font-size: 0.66rem;
+  color: var(--graphite-soft);
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
+  padding: 0.1rem 0.4rem;
+}
+
 .left-panel {
   width: 272px;
   flex-shrink: 0;
@@ -360,6 +397,129 @@ body {
   place-items: center;
   height: 100%;
   color: var(--graphite-soft);
+}
+
+/* compare mode (§8) */
+.compare-button {
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--graphite);
+  font: inherit;
+  font-size: 0.74rem;
+  padding: 0.2rem 0.7rem;
+  cursor: pointer;
+  color: var(--graphite);
+}
+
+.compare-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.compare-button + .methodology-button {
+  margin-left: 0.5rem;
+}
+
+.compare-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.compare-toolbar {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--graphite);
+  background: var(--paper-shade);
+}
+
+.compare-metric-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--graphite-soft);
+}
+
+.compare-metric {
+  background: none;
+  border: 1px solid var(--graphite-soft);
+  font: inherit;
+  font-size: 0.72rem;
+  padding: 0.12rem 0.55rem;
+  cursor: pointer;
+  color: var(--graphite);
+}
+
+.compare-metric-active {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.compare-note {
+  margin-left: auto;
+  font-size: 0.68rem;
+  color: var(--graphite-soft);
+}
+
+.compare-panes {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.compare-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--graphite);
+}
+
+.compare-pane:last-child {
+  border-right: none;
+}
+
+.compare-select {
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.5rem;
+  border: none;
+  border-bottom: 1px solid var(--graphite);
+  background: var(--paper);
+  color: var(--graphite);
+}
+
+.compare-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1.2rem;
+  margin: 0;
+  padding: 0.5rem 0.9rem;
+  border-top: 1px solid var(--graphite);
+  background: var(--paper-shade);
+}
+
+.compare-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.12rem 0;
+}
+
+.compare-summary dt {
+  font-size: 0.68rem;
+  color: var(--graphite-soft);
+}
+
+.compare-summary dd {
+  margin: 0;
+  font-size: 0.7rem;
+  white-space: nowrap;
 }
 
 /* methodology panel (§9) */

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { palette } from '../../theme/tokens'
+import { palette, indicatorHues } from '../../theme/tokens'
 import type { ParisLayers } from '../../lib/loadData'
+import { buildCanopyDots } from '../../lib/canopyDots'
 
 export interface ChoroplethState {
   /** Hue for the active metric (one neutral hue per indicator, §8). */
@@ -16,7 +17,17 @@ interface MapViewProps {
   selected: number | null
   onSelect: (code: number | null) => void
   choropleth: ChoroplethState | null
+  /** Projected canopy level (% of area, midpoint) per arrondissement — drives the tree-density dots (§8). */
+  canopyByArr?: Record<number, number>
+  /** Axonometric mode (§10): tilts the camera and extrudes quartier blocks. */
+  axonometric?: boolean
+  /** Schematic block height in metres per arrondissement (axonometric mode). */
+  extrusionByArr?: Record<number, number>
+  /** Exposes the map instance (camera sync in compare mode). */
+  onMapReady?: (map: maplibregl.Map) => void
 }
+
+const BASE_BLOCK_HEIGHT_M = 16
 
 const PARIS_BOUNDS: [[number, number], [number, number]] = [
   [2.2242, 48.8156],
@@ -28,13 +39,24 @@ const PARIS_BOUNDS: [[number, number], [number, number]] = [
  * pipeline layers on an archival-paper background. Quartiers are the
  * aggregated blocks; arrondissements carry selection.
  */
-export default function MapView({ layers, selected, onSelect, choropleth }: MapViewProps) {
+export default function MapView({
+  layers,
+  selected,
+  onSelect,
+  choropleth,
+  canopyByArr,
+  axonometric = false,
+  extrusionByArr,
+  onMapReady,
+}: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const selectedRef = useRef<number | null>(null)
   const styleReadyRef = useRef(false)
   const onSelectRef = useRef(onSelect)
   onSelectRef.current = onSelect
+  const onMapReadyRef = useRef(onMapReady)
+  onMapReadyRef.current = onMapReady
 
   useEffect(() => {
     if (!containerRef.current) return
@@ -116,6 +138,32 @@ export default function MapView({ layers, selected, onSelect, choropleth }: MapV
         source: 'water',
         paint: { 'fill-color': palette.water, 'fill-opacity': 0.9 },
       })
+      // Axonometric block extrusion (§10): quartier-level schematic volumes,
+      // explicitly not a building reconstruction. Hidden until toggled.
+      map.addLayer({
+        id: 'block-extrusion',
+        type: 'fill-extrusion',
+        source: 'quartiers',
+        layout: { visibility: 'none' },
+        paint: {
+          'fill-extrusion-color': palette.block,
+          'fill-extrusion-opacity': 0.45,
+          'fill-extrusion-height': BASE_BLOCK_HEIGHT_M,
+          'fill-extrusion-height-transition': { duration: 600, delay: 0 },
+        },
+      })
+      // Tree-density dots (§8): schematic device, not real tree positions.
+      map.addSource('canopy-dots', { type: 'geojson', data: buildCanopyDots(layers.arrondissements) })
+      map.addLayer({
+        id: 'canopy-dots',
+        type: 'circle',
+        source: 'canopy-dots',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 1.4, 14, 3.2],
+          'circle-color': indicatorHues.canopyCover,
+          'circle-opacity': 0.35,
+        },
+      })
       // Indicator choropleth: monochrome intensity within a single hue (§8).
       map.addLayer({
         id: 'arr-impact',
@@ -183,6 +231,7 @@ export default function MapView({ layers, selected, onSelect, choropleth }: MapV
 
       styleReadyRef.current = true
       map.fire('metaparis.ready')
+      onMapReadyRef.current?.(map)
     })
 
     return () => {
@@ -221,6 +270,43 @@ export default function MapView({ layers, selected, onSelect, choropleth }: MapV
     if (styleReadyRef.current) apply()
     else map.once('metaparis.ready', apply)
   }, [choropleth])
+
+  // Dot opacity tracks the projected canopy level per arrondissement:
+  // 14 % of area → nearly invisible, 30 % → prominent. Monochrome intensity (§8).
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !canopyByArr) return
+    const apply = () => {
+      const match: (string | number | string[])[] = ['match', ['get', 'arr']]
+      for (let code = 1; code <= 20; code++) {
+        const level = canopyByArr[code] ?? 17.5
+        match.push(code, Math.min(0.85, Math.max(0.06, ((level - 14) / 16) * 0.8)))
+      }
+      match.push(0.3)
+      map.setPaintProperty('canopy-dots', 'circle-opacity', match as never)
+    }
+    if (styleReadyRef.current) apply()
+    else map.once('metaparis.ready', apply)
+  }, [canopyByArr])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    const apply = () => {
+      map.setLayoutProperty('block-extrusion', 'visibility', axonometric ? 'visible' : 'none')
+      map.jumpTo(axonometric ? { pitch: 48, bearing: -12 } : { pitch: 0, bearing: 0 })
+      if (axonometric && extrusionByArr) {
+        const match: (string | number | string[])[] = ['match', ['get', 'arrondissement']]
+        for (let code = 1; code <= 20; code++) {
+          match.push(code, extrusionByArr[code] ?? BASE_BLOCK_HEIGHT_M)
+        }
+        match.push(BASE_BLOCK_HEIGHT_M)
+        map.setPaintProperty('block-extrusion', 'fill-extrusion-height', match as never)
+      }
+    }
+    if (styleReadyRef.current) apply()
+    else map.once('metaparis.ready', apply)
+  }, [axonometric, extrusionByArr])
 
   return <div ref={containerRef} className="map-container" data-testid="map" />
 }

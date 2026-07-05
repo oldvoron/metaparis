@@ -7,6 +7,7 @@ import IndicatorDashboard, {
   type MapMetric,
 } from './components/IndicatorDashboard/IndicatorDashboard'
 import MethodologyPanel from './components/MethodologyPanel/MethodologyPanel'
+import CompareView from './components/CompareView/CompareView'
 import { loadParisLayers, loadBaseline, type ParisLayers } from './lib/loadData'
 import type { Baseline } from './lib/types'
 import { applyScenario } from './scenario-engine/engine'
@@ -30,6 +31,7 @@ export default function App() {
   const [params, setParams] = useState<ScenarioParams>(DEFAULT_PACKAGE.params)
   const [mapMetric, setMapMetric] = useState<MapMetric>(null)
   const [methodologyOpen, setMethodologyOpen] = useState(false)
+  const [compareMode, setCompareMode] = useState(false)
 
   useEffect(() => {
     Promise.all([loadParisLayers(), loadBaseline()])
@@ -47,6 +49,34 @@ export default function App() {
   }, [data])
 
   const result = useMemo(() => applyScenario(params, engineContext), [params, engineContext])
+
+  const [axonometric, setAxonometric] = useState(false)
+
+  // Schematic block heights (§10): base 16 m; the permitted-height delta is
+  // applied in the outer ring (the schematic "intensification zones"),
+  // modulated by the governance realisation factor already inside the engine
+  // via the buildingHeight contributions. 3 m per storey.
+  // Heights exaggerated (×12 m per storey) so the zoned increment reads at
+  // city scale — a schematic device, labelled as such next to the toggle.
+  const extrusionByArr = useMemo(() => {
+    const delta = params.buildingHeight
+    const out: Record<number, number> = {}
+    for (let code = 1; code <= 20; code++) {
+      const zoned = code >= 12
+      out[code] = 60 + (zoned ? Math.max(-2, delta) * 120 : 0)
+    }
+    return out
+  }, [params.buildingHeight])
+
+  const canopyByArr = useMemo(() => {
+    const canopy = result.indicators.find((i) => i.id === 'canopyCover')!
+    const out: Record<number, number> = {}
+    for (const a of result.arrondissements) {
+      const local = a.perIndicator.canopyCover
+      out[a.code] = canopy.baseline + (local ? (local.low + local.high) / 2 : 0)
+    }
+    return out
+  }, [result])
 
   const choropleth = useMemo<ChoroplethState | null>(() => {
     if (!mapMetric) return null
@@ -81,6 +111,9 @@ export default function App() {
         <span className="subtitle">
           scenario instrument · Ville de Paris intra-muros · horizon 2050 · all values are ranges
         </span>
+        <button className="compare-button" onClick={() => setCompareMode((v) => !v)}>
+          {compareMode ? 'Single view' : 'Compare scenarios'}
+        </button>
         <button className="methodology-button" onClick={() => setMethodologyOpen(true)}>
           Methodology &amp; sources
         </button>
@@ -91,18 +124,40 @@ export default function App() {
       <div className="app-body">
         {error && <p className="app-status">Failed to load data: {error}</p>}
         {!error && !data && <p className="app-status">Loading base layers…</p>}
-        {data && (
+        {data && compareMode && (
+          <CompareView
+            layers={data.layers}
+            engineContext={engineContext}
+            currentParams={params}
+            currentLabel={
+              PACKAGES.find((p) => p.id === packageId)?.name ??
+              (packageId === FREE_MODE_ID ? 'free mode' : packageId)
+            }
+          />
+        )}
+        {data && !compareMode && (
           <>
             <div className="left-panel">
               <ScenarioPackageSelector activeId={packageId} onSelect={selectPackage} />
               <ParameterPanel params={params} onChange={changeParams} />
             </div>
-            <MapView
-              layers={data.layers}
-              selected={selected}
-              onSelect={setSelected}
-              choropleth={choropleth}
-            />
+            <div className="map-wrap">
+              <MapView
+                layers={data.layers}
+                selected={selected}
+                onSelect={setSelected}
+                choropleth={choropleth}
+                canopyByArr={canopyByArr}
+                axonometric={axonometric}
+                extrusionByArr={extrusionByArr}
+              />
+              <button className="axo-toggle" onClick={() => setAxonometric((v) => !v)}>
+                {axonometric ? 'Plan view' : 'Axonometric'}
+              </button>
+              {axonometric && (
+                <span className="axo-note">schematic quartier volumes — not a building reconstruction</span>
+              )}
+            </div>
             <div className="right-panel">
               <IndicatorDashboard
                 result={result}
