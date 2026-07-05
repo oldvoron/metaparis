@@ -1,0 +1,107 @@
+/**
+ * Registry of every external dataset the pipeline consumes.
+ *
+ * Sourcing discipline (spec §2): each entry records publisher, data year and
+ * license. Retrieval date and content hash are recorded at fetch time in
+ * data-pipeline/raw/fetch.lock.json. Nothing enters public/data/ without a
+ * manifest entry.
+ */
+
+export interface SourceEntry {
+  id: string
+  title: string
+  publisher: string
+  /** Human-readable dataset page. */
+  infoUrl: string
+  /** Machine download URL used by the fetch step. */
+  downloadUrl: string
+  /** Year (or span) of the underlying data, not of retrieval. */
+  dataYear: string
+  license: string
+  format: 'geojson' | 'zip' | 'json'
+  /** Which pipeline output this feeds. */
+  role: string
+  notes?: string
+}
+
+const parisExport = (id: string) =>
+  `https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/${id}/exports/geojson`
+
+export const SOURCES: SourceEntry[] = [
+  {
+    id: 'arrondissements',
+    title: 'Arrondissements',
+    publisher: "Direction de l'Urbanisme — Ville de Paris (via opendata.paris.fr)",
+    infoUrl: 'https://opendata.paris.fr/explore/dataset/arrondissements/',
+    downloadUrl: parisExport('arrondissements'),
+    dataYear: '2016',
+    license: 'ODbL',
+    format: 'geojson',
+    role: 'paris.topojson#arrondissements',
+    notes: 'Administrative boundaries of the 20 arrondissements, stable since dataset publication.',
+  },
+  {
+    id: 'quartiers',
+    title: 'Quartiers administratifs',
+    publisher: "Direction de l'Urbanisme — Ville de Paris (via opendata.paris.fr)",
+    infoUrl: 'https://opendata.paris.fr/explore/dataset/quartier_paris/',
+    downloadUrl: parisExport('quartier_paris'),
+    dataYear: '2017',
+    license: 'ODbL',
+    format: 'geojson',
+    role: 'paris.topojson#quartiers',
+    notes: '80 quartiers administratifs (4 per arrondissement) — the aggregation unit for schematic blocks (§10).',
+  },
+  {
+    id: 'water',
+    title: "Plan de voirie — Voies d'eau",
+    publisher: 'Direction de la Voirie et des Déplacements — Ville de Paris (via opendata.paris.fr)',
+    infoUrl: 'https://opendata.paris.fr/explore/dataset/plan-de-voirie-voies-deau/',
+    downloadUrl: parisExport('plan-de-voirie-voies-deau'),
+    dataYear: '2026',
+    license: 'ODbL',
+    format: 'geojson',
+    role: 'paris.topojson#water',
+    notes: 'Seine, canals and basins as surveyed roadway-plan water areas.',
+  },
+  {
+    id: 'ppri-zones',
+    title: 'PLU bioclimatique — Secteurs de risque — Inondations (PPRI zonage)',
+    publisher: "Direction de l'Urbanisme — Ville de Paris (via opendata.paris.fr); zoning derived from PPRI de Paris (DRIEAT)",
+    infoUrl: 'https://opendata.paris.fr/explore/dataset/plub_pprizone/',
+    downloadUrl: parisExport('plub_pprizone'),
+    dataYear: '2025',
+    license: 'ODbL',
+    format: 'geojson',
+    role: 'paris.topojson#ppri',
+    notes:
+      'Flood-risk sectors as integrated in the PLU bioclimatique. Zone codes R/V/BS/BSH/BC/BCH follow the PPRI de Paris legend; human-readable labels must be verified against the PPRI règlement during coefficient sourcing (stage 4).',
+  },
+  {
+    id: 'insee-population',
+    title: 'Populations de référence 2023 — fichier d\'ensemble',
+    publisher: 'INSEE',
+    infoUrl: 'https://www.insee.fr/fr/statistiques/8681011',
+    downloadUrl: 'https://www.insee.fr/fr/statistiques/fichier/8680726/ensemble.zip',
+    dataYear: '2023',
+    license: 'Licence Ouverte / Open Licence (Etalab)',
+    format: 'zip',
+    role: 'baseline.json#population',
+    notes:
+      'Population municipale (PMUN) per arrondissement municipal 75101–75120, reference date 2023-01-01, authenticated December 2025.',
+  },
+  {
+    id: 'canopy-index',
+    title: 'Indice de canopée',
+    publisher: 'Direction des Espaces Verts et de l\'Environnement — Ville de Paris (via opendata.paris.fr)',
+    infoUrl: 'https://opendata.paris.fr/explore/dataset/indice-de-canopee/',
+    downloadUrl:
+      'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/indice-de-canopee/records?select=annee,typologie,valeur&limit=20',
+    dataYear: '2015–2025',
+    license: 'Licence Ouverte (Etalab)',
+    format: 'json',
+    role: 'baseline.json#canopy',
+    notes:
+      'Citywide canopy cover (%) for 2015/2023/2025, both intra-muros and including the two Bois. Per-arrondissement canopy is NOT in this dataset — to be sourced in stage 4 (candidate: APUR vegetation-height rasters).',
+  },
+]

@@ -1,0 +1,304 @@
+{
+  "generatedAt": "2026-07-05T15:47:41.986Z",
+  "unit": "Ville de Paris intra-muros — 20 arrondissements",
+  "arrondissements": [
+    {
+      "code": 1,
+      "insee": "75101",
+      "name": "Paris 1er Arrondissement",
+      "population": {
+        "value": 15114,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 2,
+      "insee": "75102",
+      "name": "Paris 2e Arrondissement",
+      "population": {
+        "value": 19847,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 3,
+      "insee": "75103",
+      "name": "Paris 3e Arrondissement",
+      "population": {
+        "value": 32179,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 4,
+      "insee": "75104",
+      "name": "Paris 4e Arrondissement",
+      "population": {
+        "value": 27332,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 5,
+      "insee": "75105",
+      "name": "Paris 5e Arrondissement",
+      "population": {
+        "value": 55252,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 6,
+      "insee": "75106",
+      "name": "Paris 6e Arrondissement",
+      "population": {
+        "value": 40389,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 7,
+      "insee": "75107",
+      "name": "Paris 7e Arrondissement",
+      "population": {
+        "value": 48015,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 8,
+      "insee": "75108",
+      "name": "Paris 8e Arrondissement",
+      "population": {
+        "value": 35317,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 9,
+      "insee": "75109",
+      "name": "Paris 9e Arrondissement",
+      "population": {
+        "value": 57271,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 10,
+      "insee": "75110",
+      "name": "Paris 10e Arrondissement",
+      "population": {
+        "value": 83873,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 11,
+      "insee": "75111",
+      "name": "Paris 11e Arrondissement",
+      "population": {
+        "value": 138170,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 12,
+      "insee": "75112",
+      "name": "Paris 12e Arrondissement",
+      "population": {
+        "value": 138024,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 13,
+      "insee": "75113",
+      "name": "Paris 13e Arrondissement",
+      "population": {
+        "value": 181271,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 14,
+      "insee": "75114",
+      "name": "Paris 14e Arrondissement",
+      "population": {
+        "value": 136455,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 15,
+      "insee": "75115",
+      "name": "Paris 15e Arrondissement",
+      "population": {
+        "value": 229713,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 16,
+      "insee": "75116",
+      "name": "Paris 16e Arrondissement",
+      "population": {
+        "value": 159386,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 17,
+      "insee": "75117",
+      "name": "Paris 17e Arrondissement",
+      "population": {
+        "value": 159212,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 18,
+      "insee": "75118",
+      "name": "Paris 18e Arrondissement",
+      "population": {
+        "value": 183127,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 19,
+      "insee": "75119",
+      "name": "Paris 19e Arrondissement",
+      "population": {
+        "value": 178691,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    },
+    {
+      "code": 20,
+      "insee": "75120",
+      "name": "Paris 20e Arrondissement",
+      "population": {
+        "value": 185140,
+        "sourceId": "insee-population",
+        "confidence": "measured",
+        "notes": "Population municipale (PMUN), reference date 2023-01-01."
+      }
+    }
+  ],
+  "citywide": {
+    "canopyCover": {
+      "scope": "Ville de Paris intra-muros, excluding Bois de Boulogne and Bois de Vincennes",
+      "series": [
+        {
+          "year": 2015,
+          "pct": 14.03
+        },
+        {
+          "year": 2023,
+          "pct": 15.93
+        },
+        {
+          "year": 2025,
+          "pct": 17.57
+        }
+      ],
+      "sourceId": "canopy-index",
+      "confidence": "measured",
+      "notes": "Citywide only; per-arrondissement canopy baseline is not published in this dataset and is deferred to stage 4 sourcing."
+    }
+  },
+  "sources": {
+    "arrondissements": {
+      "title": "Arrondissements",
+      "publisher": "Direction de l'Urbanisme — Ville de Paris (via opendata.paris.fr)",
+      "infoUrl": "https://opendata.paris.fr/explore/dataset/arrondissements/",
+      "dataYear": "2016",
+      "license": "ODbL",
+      "retrievedAt": "2026-07-05T15:46:05.356Z",
+      "notes": "Administrative boundaries of the 20 arrondissements, stable since dataset publication."
+    },
+    "quartiers": {
+      "title": "Quartiers administratifs",
+      "publisher": "Direction de l'Urbanisme — Ville de Paris (via opendata.paris.fr)",
+      "infoUrl": "https://opendata.paris.fr/explore/dataset/quartier_paris/",
+      "dataYear": "2017",
+      "license": "ODbL",
+      "retrievedAt": "2026-07-05T15:46:05.506Z",
+      "notes": "80 quartiers administratifs (4 per arrondissement) — the aggregation unit for schematic blocks (§10)."
+    },
+    "water": {
+      "title": "Plan de voirie — Voies d'eau",
+      "publisher": "Direction de la Voirie et des Déplacements — Ville de Paris (via opendata.paris.fr)",
+      "infoUrl": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-voies-deau/",
+      "dataYear": "2026",
+      "license": "ODbL",
+      "retrievedAt": "2026-07-05T15:46:05.663Z",
+      "notes": "Seine, canals and basins as surveyed roadway-plan water areas."
+    },
+    "ppri-zones": {
+      "title": "PLU bioclimatique — Secteurs de risque — Inondations (PPRI zonage)",
+      "publisher": "Direction de l'Urbanisme — Ville de Paris (via opendata.paris.fr); zoning derived from PPRI de Paris (DRIEAT)",
+      "infoUrl": "https://opendata.paris.fr/explore/dataset/plub_pprizone/",
+      "dataYear": "2025",
+      "license": "ODbL",
+      "retrievedAt": "2026-07-05T15:46:06.580Z",
+      "notes": "Flood-risk sectors as integrated in the PLU bioclimatique. Zone codes R/V/BS/BSH/BC/BCH follow the PPRI de Paris legend; human-readable labels must be verified against the PPRI règlement during coefficient sourcing (stage 4)."
+    },
+    "insee-population": {
+      "title": "Populations de référence 2023 — fichier d'ensemble",
+      "publisher": "INSEE",
+      "infoUrl": "https://www.insee.fr/fr/statistiques/8681011",
+      "dataYear": "2023",
+      "license": "Licence Ouverte / Open Licence (Etalab)",
+      "retrievedAt": "2026-07-05T15:46:07.920Z",
+      "notes": "Population municipale (PMUN) per arrondissement municipal 75101–75120, reference date 2023-01-01, authenticated December 2025."
+    },
+    "canopy-index": {
+      "title": "Indice de canopée",
+      "publisher": "Direction des Espaces Verts et de l'Environnement — Ville de Paris (via opendata.paris.fr)",
+      "infoUrl": "https://opendata.paris.fr/explore/dataset/indice-de-canopee/",
+      "dataYear": "2015–2025",
+      "license": "Licence Ouverte (Etalab)",
+      "retrievedAt": "2026-07-05T15:46:08.036Z",
+      "notes": "Citywide canopy cover (%) for 2015/2023/2025, both intra-muros and including the two Bois. Per-arrondissement canopy is NOT in this dataset — to be sourced in stage 4 (candidate: APUR vegetation-height rasters)."
+    }
+  }
+}
