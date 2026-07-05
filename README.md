@@ -34,12 +34,12 @@ Every coefficient or baseline value records **source, year of underlying data, a
 
 ## Build stages (spec §13)
 
-1. ✅ Boundaries + base geographic layers + baseline stats (this stage)
-2. Map shell, static aggregated-block rendering at baseline
-3. Scenario engine with placeholder coefficients, end-to-end interaction
-4. Sourced coefficients + methodology panel populated from the same registry
-5. Visual design direction (spec §8)
-6. Neutrality QA on all interface copy (spec §7)
+1. ✅ Boundaries + base geographic layers + baseline stats
+2. ✅ Map shell: tile-free figure-ground (APUR built envelopes), street axes, selection
+3. ✅ Scenario engine: 9 parameters, packages with device configurations, range arithmetic
+4. ✅ Sourced coefficients + methodology panel (`npm run validate:sources` gates the build)
+5. ✅ Visual design (spec §8): compare mode, canopy dots, axonometric blocks, Paris material palette
+6. ✅ Neutrality QA (spec §7): see [NEUTRALITY-QA.md](NEUTRALITY-QA.md)
 
 ## Dev
 

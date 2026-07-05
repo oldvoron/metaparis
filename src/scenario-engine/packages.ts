@@ -48,18 +48,19 @@ export const PACKAGES: ScenarioPackage[] = [
     id: 'rollback',
     name: 'Rollback',
     summary:
-      'Partial removal of cycling infrastructure and easing of car restrictions — reflects a position actually present in Parisian opposition politics.',
+      'Partial removal of cycling infrastructure and easing of car restrictions — a position present in current Parisian political debate.',
     devices: [
       { instrument: 'ZFE freeze / partial repeal', parameter: 'carRestriction', value: 5 },
       { instrument: 'Removal of selected protected lanes', parameter: 'cyclingNetwork', value: -100 },
-      { instrument: 'Parking price reduction, supply restored', parameter: 'parkingPressure', value: -30 },
+      { instrument: 'Parking price reduction, supply increased', parameter: 'parkingPressure', value: -30 },
     ],
     params: withBaseline({ carRestriction: 5, cyclingNetwork: -100, parkingPressure: -30 }),
   },
   {
     id: 'climate-adaptation',
     name: 'Climate-adapted intensification',
-    summary: 'De-asphalting and canopy expansion combined with targeted upzoning for density without sprawl.',
+    summary:
+      'De-asphalting and canopy expansion combined with targeted upzoning that concentrates additional density within the existing fabric.',
     devices: [
       { instrument: 'Canopy target raised (Plan Climat register)', parameter: 'treeCanopy', value: 25 },
       { instrument: 'De-asphalting programme on public surface', parameter: 'deasphalting', value: 15 },

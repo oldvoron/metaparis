@@ -24,6 +24,28 @@ function confidenceOf(result: EngineResult, ids: IndicatorId[]): string {
 }
 
 /**
+ * Labels for the descriptive inequality layer (§5) must stay factually
+ * honest (§7): under a scenario where every arrondissement's composite
+ * moves the same way, the bottom three are not "losing" — they simply
+ * shift least. The wording adapts to the sign of each group's scores.
+ */
+function describeExtremes(result: EngineResult): string {
+  const mid = (code: number) => {
+    const a = result.arrondissements.find((x) => x.code === code)!
+    return (a.score.low + a.score.high) / 2
+  }
+  const list = (codes: number[]) => codes.map((c) => (c === 1 ? '1er' : `${c}e`)).join(', ')
+  const top = result.inequality.topGaining
+  const bottom = result.inequality.topLosing
+  if (top.every((c) => Math.abs(mid(c)) < 1e-9) && bottom.every((c) => Math.abs(mid(c)) < 1e-9)) {
+    return 'no differentiated local effects under this configuration'
+  }
+  const topLabel = mid(top[0]) > 0 ? 'gaining most' : 'declining least'
+  const bottomLabel = mid(bottom[0]) < 0 ? 'declining most' : 'gaining least'
+  return `${topLabel}: ${list(top)} · ${bottomLabel}: ${list(bottom)}`
+}
+
+/**
  * Top-level dashboard (spec §5): modal split, air quality, UHI, canopy,
  * flood exposure, spatial inequality. Values are always ranges; each card
  * carries the weakest confidence tier feeding it. Clicking a card keys the
@@ -85,10 +107,7 @@ export default function IndicatorDashboard({ result, mapMetric, onSelectMetric }
         'Spatial inequality',
         <span className="indicator-value data-value">
           CV {formatRange(result.inequality.coefficientOfVariation, 3)}
-          <small className="inequality-drill">
-            gaining: {result.inequality.topGaining.map((c) => `${c}e`).join(', ')} · losing:{' '}
-            {result.inequality.topLosing.map((c) => `${c}e`).join(', ')}
-          </small>
+          <small className="inequality-drill">{describeExtremes(result)}</small>
         </span>,
         'illustrative heuristic',
       )}

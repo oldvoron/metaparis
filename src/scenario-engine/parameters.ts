@@ -38,7 +38,8 @@ export const PARAMETERS: ParameterDef[] = [
     max: 100,
     step: 5,
     baseline: 0,
-    description: 'Combined index of on-street parking price and supply reduction.',
+    description:
+      'Combined index of on-street parking price and availability; positive values mean more expensive/scarcer parking, negative values cheaper/more plentiful.',
   },
   {
     id: 'treeCanopy',
