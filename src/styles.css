@@ -1,0 +1,110 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-interface);
+  color-scheme: light;
+}
+
+/* Design tokens live in src/theme/tokens.ts and are injected on .app;
+   everything below .app resolves them, body itself must not rely on them. */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--paper);
+  color: var(--graphite);
+}
+
+.app-header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.7rem 1.2rem;
+  border-bottom: 1px solid var(--graphite);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.app-header .subtitle {
+  font-size: 0.8rem;
+  color: var(--graphite-soft);
+}
+
+.app-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.map-container {
+  flex: 1;
+  min-width: 0;
+}
+
+.drilldown {
+  width: 260px;
+  padding: 1rem 1.2rem;
+  border-left: 1px solid var(--graphite);
+  background: var(--paper-shade);
+  overflow-y: auto;
+}
+
+.drilldown h2 {
+  margin: 0 0 0.8rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.drilldown dl {
+  margin: 0;
+}
+
+.drilldown dt {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--graphite-soft);
+}
+
+.drilldown dd {
+  margin: 0.15rem 0 0.9rem;
+}
+
+.data-value {
+  font-family: var(--font-data);
+  font-size: 1.1rem;
+}
+
+.source-note {
+  font-size: 0.72rem;
+  color: var(--graphite-soft);
+  border-top: 1px dotted var(--graphite-soft);
+  padding-top: 0.5rem;
+}
+
+.drilldown-hint {
+  font-size: 0.78rem;
+  color: var(--graphite-soft);
+}
+
+.app-status {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--graphite-soft);
+}

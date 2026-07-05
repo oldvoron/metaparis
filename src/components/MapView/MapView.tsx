@@ -1,0 +1,163 @@
+import { useEffect, useRef } from 'react'
+import maplibregl from 'maplibre-gl'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import { palette } from '../../theme/tokens'
+import type { ParisLayers } from '../../lib/loadData'
+
+interface MapViewProps {
+  layers: ParisLayers
+  selected: number | null
+  onSelect: (code: number | null) => void
+}
+
+const PARIS_BOUNDS: [[number, number], [number, number]] = [
+  [2.2242, 48.8156],
+  [2.4699, 48.9022],
+]
+
+/**
+ * Schematic atlas-register map (spec §8/§10): no basemap tiles, only the
+ * pipeline layers on an archival-paper background. Quartiers are the
+ * aggregated blocks; arrondissements carry selection.
+ */
+export default function MapView({ layers, selected, onSelect }: MapViewProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const mapRef = useRef<maplibregl.Map | null>(null)
+  const selectedRef = useRef<number | null>(null)
+  const onSelectRef = useRef(onSelect)
+  onSelectRef.current = onSelect
+
+  useEffect(() => {
+    if (!containerRef.current) return
+
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: {
+        version: 8,
+        sources: {},
+        layers: [
+          { id: 'background', type: 'background', paint: { 'background-color': palette.paper } },
+        ],
+      },
+      bounds: PARIS_BOUNDS,
+      fitBoundsOptions: { padding: 24 },
+      attributionControl: false,
+      dragRotate: false,
+    })
+    map.touchZoomRotate.disableRotation()
+    map.addControl(
+      new maplibregl.AttributionControl({
+        compact: true,
+        customAttribution: 'Data: Ville de Paris (ODbL), INSEE',
+      }),
+    )
+    mapRef.current = map
+
+    map.on('load', () => {
+      // The flex container may have settled after construction; refit.
+      map.resize()
+      map.fitBounds(PARIS_BOUNDS, { padding: 24, duration: 0 })
+      map.addSource('ppri', { type: 'geojson', data: layers.ppri })
+      map.addSource('water', { type: 'geojson', data: layers.water })
+      map.addSource('quartiers', { type: 'geojson', data: layers.quartiers })
+      map.addSource('arrondissements', {
+        type: 'geojson',
+        data: layers.arrondissements,
+        promoteId: 'code',
+      })
+
+      map.addLayer({
+        id: 'ppri-fill',
+        type: 'fill',
+        source: 'ppri',
+        paint: { 'fill-color': palette.flood, 'fill-opacity': 0.28 },
+      })
+      map.addLayer({
+        id: 'quartier-fill',
+        type: 'fill',
+        source: 'quartiers',
+        paint: { 'fill-color': palette.block, 'fill-opacity': 0.55 },
+      })
+      map.addLayer({
+        id: 'quartier-line',
+        type: 'line',
+        source: 'quartiers',
+        paint: { 'line-color': palette.graphiteSoft, 'line-width': 0.4, 'line-opacity': 0.7 },
+      })
+      map.addLayer({
+        id: 'water-fill',
+        type: 'fill',
+        source: 'water',
+        paint: { 'fill-color': palette.water, 'fill-opacity': 0.85 },
+      })
+      map.addLayer({
+        id: 'arr-selected',
+        type: 'fill',
+        source: 'arrondissements',
+        paint: {
+          'fill-color': palette.accent,
+          'fill-opacity': [
+            'case',
+            ['boolean', ['feature-state', 'selected'], false],
+            0.22,
+            ['boolean', ['feature-state', 'hover'], false],
+            0.1,
+            0,
+          ],
+        },
+      })
+      map.addLayer({
+        id: 'arr-line',
+        type: 'line',
+        source: 'arrondissements',
+        paint: { 'line-color': palette.graphite, 'line-width': 0.9 },
+      })
+
+      let hovered: number | null = null
+      map.on('mousemove', 'arr-selected', (e) => {
+        const code = e.features?.[0]?.properties?.code as number | undefined
+        if (code === undefined || code === hovered) return
+        if (hovered !== null) {
+          map.setFeatureState({ source: 'arrondissements', id: hovered }, { hover: false })
+        }
+        hovered = code
+        map.setFeatureState({ source: 'arrondissements', id: code }, { hover: true })
+        map.getCanvas().style.cursor = 'pointer'
+      })
+      map.on('mouseleave', 'arr-selected', () => {
+        if (hovered !== null) {
+          map.setFeatureState({ source: 'arrondissements', id: hovered }, { hover: false })
+        }
+        hovered = null
+        map.getCanvas().style.cursor = ''
+      })
+      map.on('click', (e) => {
+        const hits = map.queryRenderedFeatures(e.point, { layers: ['arr-selected'] })
+        const code = (hits[0]?.properties?.code as number | undefined) ?? null
+        onSelectRef.current(code === selectedRef.current ? null : code)
+      })
+    })
+
+    return () => {
+      map.remove()
+      mapRef.current = null
+    }
+    // Layers arrive once via App's single load; the map is built once around them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layers])
+
+  useEffect(() => {
+    const map = mapRef.current
+    const previous = selectedRef.current
+    selectedRef.current = selected
+    if (!map || !map.isStyleLoaded()) return
+    if (previous !== null) {
+      map.setFeatureState({ source: 'arrondissements', id: previous }, { selected: false })
+    }
+    if (selected !== null) {
+      map.setFeatureState({ source: 'arrondissements', id: selected }, { selected: true })
+    }
+  }, [selected])
+
+  return <div ref={containerRef} className="map-container" data-testid="map" />
+}
