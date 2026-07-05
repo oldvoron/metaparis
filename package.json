@@ -6,7 +6,8 @@
   "description": "Métaparis — interactive scenario simulator of Paris (metaplanning demonstrator)",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsx scripts/validate-coefficients.ts && tsc -b && vite build",
+    "validate:sources": "tsx scripts/validate-coefficients.ts",
     "preview": "vite preview",
     "pipeline": "tsx data-pipeline/run.ts",
     "pipeline:validate": "tsx data-pipeline/run.ts --validate-only",

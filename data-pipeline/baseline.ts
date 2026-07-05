@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import mapshaper from 'mapshaper'
 import { RAW_DIR, type LockFile } from './fetch.js'
 import { OUT_DIR } from './normalize.js'
 import { SOURCES } from './sources.manifest.js'
@@ -74,9 +75,43 @@ async function parseCanopy(): Promise<Record<string, unknown>> {
   }
 }
 
+/**
+ * Overlays PPRI risk zones on arrondissement polygons and returns the share
+ * of each arrondissement's area lying inside any PPRI zone.
+ *
+ * This feeds a *modelled* flood-exposure baseline: exposed population is
+ * estimated as population × area share, i.e. assuming uniform population
+ * density within each arrondissement. That crude assumption is carried as an
+ * explicit caveat wherever the number is displayed (spec §2).
+ */
+async function computeFloodAreaShares(): Promise<Record<number, number>> {
+  const tmp = path.join(RAW_DIR, 'normalized')
+  const outFile = path.join(tmp, 'arr-flood-overlay.json')
+  await mapshaper.runCommands(
+    `-i ${path.join(tmp, 'arrondissements.geojson')}
+     -each 'fullArea=this.area'
+     -clip ${path.join(tmp, 'ppri.geojson')}
+     -each 'floodArea=this.area'
+     -o format=json ${outFile}`,
+  )
+  const rows = JSON.parse(await readFile(outFile, 'utf8')) as {
+    code: number
+    fullArea: number
+    floodArea: number
+  }[]
+  const shares: Record<number, number> = {}
+  for (let code = 1; code <= 20; code++) shares[code] = 0
+  for (const r of rows) shares[r.code] = r.floodArea / r.fullArea
+  return shares
+}
+
 export async function buildBaseline(lock: LockFile): Promise<void> {
   const arrondissements = await parsePopulation()
   const canopy = await parseCanopy()
+  const floodAreaShares = await computeFloodAreaShares()
+
+  const exposedThousands =
+    arrondissements.reduce((sum, a) => sum + a.population.value * floodAreaShares[a.code], 0) / 1000
 
   const sources = Object.fromEntries(
     SOURCES.map((s) => [
@@ -97,7 +132,17 @@ export async function buildBaseline(lock: LockFile): Promise<void> {
     generatedAt: new Date().toISOString(),
     unit: 'Ville de Paris intra-muros — 20 arrondissements',
     arrondissements,
-    citywide: { canopyCover: canopy },
+    citywide: {
+      canopyCover: canopy,
+      floodExposure: {
+        exposedThousands: Number(exposedThousands.toFixed(1)),
+        floodAreaShares,
+        sourceIds: ['insee-population', 'ppri-zones'],
+        confidence: 'modelled range',
+        notes:
+          'Overlay estimate: INSEE population × share of arrondissement area inside PPRI zones, assuming uniform density within each arrondissement. Regulatory reference flood: crue de type 1910.',
+      },
+    },
     sources,
   }
 

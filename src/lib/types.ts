@@ -38,6 +38,13 @@ export interface Baseline {
       confidence: ConfidenceTier
       notes: string
     }
+    floodExposure: {
+      exposedThousands: number
+      floodAreaShares: Record<number, number>
+      sourceIds: string[]
+      confidence: ConfidenceTier
+      notes: string
+    }
   }
   sources: Record<string, SourceRecord>
 }

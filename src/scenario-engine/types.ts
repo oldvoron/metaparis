@@ -94,12 +94,25 @@ export interface Coefficient {
   unitNote: string
   source: SourceRef | null
   confidence: ConfidenceTier
+  /** Set when the value depends on a climate pathway; then `pathway` is mandatory (§6). */
+  climateDependent?: boolean
   /** SSP/RCP pathway when it materially affects the number (spec §6). */
   pathway?: string
   notes?: string
 }
 
 export type ScenarioParams = Record<ParameterId, number>
+
+/**
+ * Runtime data injected from the pipeline outputs (baseline.json) so that
+ * pipeline-derived numbers cannot drift from the engine's static registry.
+ */
+export interface EngineContext {
+  /** Pipeline-computed baseline levels overriding the static registry values. */
+  baselineOverrides?: Partial<Record<IndicatorId, number>>
+  /** Share of each arrondissement's area inside PPRI zones (data-driven flood weights). */
+  floodAreaShares?: Record<number, number>
+}
 
 export interface PackageDevice {
   /** A concrete governance instrument, e.g. "ZFE extended to Crit'Air 2". */

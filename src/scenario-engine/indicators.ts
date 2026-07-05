@@ -1,32 +1,44 @@
 import type { IndicatorDef } from './types'
 
 /**
- * Top-level indicators (spec §5) with status-quo baselines.
+ * Top-level indicators (spec §5) with sourced status-quo baselines (stage 4).
  *
- * Baselines marked `placeholder` are stage-3 scaffolding; stage 4 replaces
- * them with sourced values (modal split: IdFM/Institut Paris Région survey;
- * flood exposure: PPRI population overlay). Canopy is already measured.
+ * Modal shares: Enquête Mobilité par GPS (EMG), Institut Paris Région /
+ * Île-de-France Mobilités, fieldwork Oct 2022 – Apr 2023, published Apr 2024.
+ * Shares for trips by Parisians sum to ≈99 %; the ~1 % residual (two-wheelers,
+ * taxis, other motorised) is held constant by the engine's composition rule.
+ *
+ * Flood exposure: the static value below is the pipeline's INSEE×PPRI overlay
+ * result; at runtime the app injects the current pipeline value via
+ * EngineContext so the two cannot drift apart.
  */
+
+const EMG_SOURCE = {
+  name: 'Institut Paris Région / IdFM, Enquête Mobilité par GPS (EMG)',
+  url: 'https://www.institutparisregion.fr/mobilite-et-transports/deplacements/enquete-regionale-sur-la-mobilite-des-franciliens/',
+  year: 2024,
+}
+
 export const INDICATORS: IndicatorDef[] = [
   {
     id: 'modalCar',
     compositeDirection: 0,
     label: 'Car share',
     unit: '% of trips',
-    baseline: 11,
-    baselineSource: null,
-    baselineConfidence: 'placeholder',
-    description: 'Share of trips by private motorised vehicle, residents, within Paris.',
+    baseline: 4.3,
+    baselineSource: EMG_SOURCE,
+    baselineConfidence: 'measured',
+    description: 'Share of trips by private motorised vehicle, Parisians, within Paris.',
   },
   {
     id: 'modalBike',
     compositeDirection: 0,
     label: 'Cycling share',
     unit: '% of trips',
-    baseline: 11,
-    baselineSource: null,
-    baselineConfidence: 'placeholder',
-    description: 'Share of trips by bicycle.',
+    baseline: 11.2,
+    baselineSource: EMG_SOURCE,
+    baselineConfidence: 'measured',
+    description: 'Share of trips by bicycle (up from ≈3 % in 2010).',
   },
   {
     id: 'modalTransit',
@@ -34,8 +46,8 @@ export const INDICATORS: IndicatorDef[] = [
     label: 'Public transport share',
     unit: '% of trips',
     baseline: 30,
-    baselineSource: null,
-    baselineConfidence: 'placeholder',
+    baselineSource: EMG_SOURCE,
+    baselineConfidence: 'measured',
     description: 'Share of trips by public transport.',
   },
   {
@@ -43,10 +55,10 @@ export const INDICATORS: IndicatorDef[] = [
     compositeDirection: 0,
     label: 'Walking share',
     unit: '% of trips',
-    baseline: 48,
-    baselineSource: null,
-    baselineConfidence: 'placeholder',
-    description: 'Share of trips on foot (residual of the other three shares).',
+    baseline: 53.5,
+    baselineSource: EMG_SOURCE,
+    baselineConfidence: 'measured',
+    description: 'Share of trips on foot — the residual mode in the engine\'s composition rule.',
   },
   {
     id: 'airQuality',
@@ -54,8 +66,12 @@ export const INDICATORS: IndicatorDef[] = [
     label: 'Air quality proxy',
     unit: 'index vs. 2025 = 100',
     baseline: 100,
-    baselineSource: null,
-    baselineConfidence: 'placeholder',
+    baselineSource: {
+      name: 'Definitional: NO₂/PM2.5 composite set to 100 in the 2025 baseline year',
+      url: 'https://www.airparif.fr/surveiller-la-pollution/bilan-de-la-qualite-de-lair',
+      year: 2025,
+    },
+    baselineConfidence: 'measured',
     description:
       'NO₂/PM2.5 composite relative to the 2025 baseline year. Lower values mean lower concentrations; the tool does not colour this as better or worse.',
   },
@@ -65,10 +81,14 @@ export const INDICATORS: IndicatorDef[] = [
     label: 'Urban heat island',
     unit: '°C vs. rural reference',
     baseline: 2.5,
-    baselineSource: null,
-    baselineConfidence: 'placeholder',
+    baselineSource: {
+      name: 'Météo-France, cartographie de l\'îlot de chaleur urbain parisien (nocturnal annual mean; EPICEA programme with APUR/CSTB)',
+      url: 'https://meteofrance.com/le-changement-climatique/les-bases-du-changement-climatique/cartographie-de-leffet-dilot-de-chaleur',
+      year: 2022,
+    },
+    baselineConfidence: 'modelled range',
     description:
-      'Summer-night air-temperature differential against the non-urban reference, city average.',
+      'Nocturnal air-temperature differential against the non-urban reference, annual city mean. Peaks far higher during heatwave episodes; the differential itself is a structural (morphology-driven) quantity, which is why no SSP/RCP pathway is attached (see methodology panel).',
   },
   {
     id: 'canopyCover',
@@ -89,11 +109,15 @@ export const INDICATORS: IndicatorDef[] = [
     compositeDirection: -1,
     label: 'Flood-risk exposure',
     unit: 'thousand residents in PPRI zones',
-    baseline: 240,
-    baselineSource: null,
-    baselineConfidence: 'placeholder',
+    baseline: 266,
+    baselineSource: {
+      name: 'Pipeline overlay: INSEE population × PPRI zone area share per arrondissement (uniform-density assumption; reference flood: crue de type 1910)',
+      url: 'https://opendata.paris.fr/explore/dataset/plub_pprizone/',
+      year: 2025,
+    },
+    baselineConfidence: 'modelled range',
     description:
-      'Residents within PPRI-defined risk zones (centennial Seine flood scenario). Population can shift into or out of risk zones as built form changes.',
+      'Residents within PPRI-defined risk zones under the regulatory centennial scenario. Estimated by area overlay, not by address-level counts — treat the level as an order of magnitude.',
   },
 ]
 

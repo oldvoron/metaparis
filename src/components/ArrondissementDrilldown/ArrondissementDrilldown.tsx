@@ -60,8 +60,9 @@ export default function ArrondissementDrilldown({ baseline, result, selected }: 
         })}
       </dl>
       <p className="source-note">
-        Local modulation: placeholder spatial weights (centre/periphery, Seine adjacency) —
-        replaced by data-driven weights in stage 4.
+        Local modulation: flood weights are data-driven (share of arrondissement area inside PPRI
+        zones); mobility and greening weights are structural heuristics (centre/periphery,
+        plantable room) — see Methodology.
       </p>
     </aside>
   )

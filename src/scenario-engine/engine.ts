@@ -1,6 +1,7 @@
 import type {
   ArrondissementImpact,
   Coefficient,
+  EngineContext,
   EngineResult,
   IndicatorId,
   IndicatorResult,
@@ -41,7 +42,7 @@ function realisationFactor(params: ScenarioParams): number {
   return 0.7 + 0.3 * speed
 }
 
-export function applyScenario(params: ScenarioParams): EngineResult {
+export function applyScenario(params: ScenarioParams, context: EngineContext = {}): EngineResult {
   const factor = realisationFactor(params)
 
   const contributionsByIndicator = new Map<IndicatorId, { coefficient: Coefficient; delta: Range }[]>()
@@ -58,25 +59,30 @@ export function applyScenario(params: ScenarioParams): EngineResult {
   const indicators: IndicatorResult[] = INDICATORS.map((def) => {
     const contributions = contributionsByIndicator.get(def.id) ?? []
     const delta = contributions.reduce((acc, c) => addRanges(acc, c.delta), ZERO)
+    const baseline = context.baselineOverrides?.[def.id] ?? def.baseline
     return {
       id: def.id,
-      baseline: def.baseline,
-      projected: { low: def.baseline + delta.low, high: def.baseline + delta.high },
+      baseline,
+      projected: { low: baseline + delta.low, high: baseline + delta.high },
       contributions,
     }
   })
 
   balanceModalSplit(indicators)
 
-  const arrondissements = spatialise(indicators)
+  const arrondissements = spatialise(indicators, context)
   return { indicators, arrondissements, inequality: computeInequality(arrondissements) }
 }
 
 /**
- * Walking absorbs the residual so the modal split stays a 100 % composition;
- * all four shares are clamped to ≥ 0. (Bounds combine worst/best cases across
- * the other shares, so the walking range is conservative by construction.)
+ * The EMG shares sum to ≈99 %; the residual (two-wheelers, taxis, other
+ * motorised) is held constant. Walking absorbs the remainder so the split
+ * stays a full composition; all four shares are clamped to ≥ 0. (Bounds
+ * combine worst/best cases across the other shares, so the walking range is
+ * conservative by construction.)
  */
+const OTHER_MODES_SHARE = 1.0
+
 function balanceModalSplit(indicators: IndicatorResult[]): void {
   const byId = new Map(indicators.map((i) => [i.id, i]))
   const car = byId.get('modalCar')!
@@ -90,9 +96,10 @@ function balanceModalSplit(indicators: IndicatorResult[]): void {
       high: Math.max(0, share.projected.high),
     }
   }
+  const budget = 100 - OTHER_MODES_SHARE
   walk.projected = {
-    low: Math.max(0, 100 - car.projected.high - bike.projected.high - transit.projected.high),
-    high: Math.max(0, 100 - car.projected.low - bike.projected.low - transit.projected.low),
+    low: Math.max(0, budget - car.projected.high - bike.projected.high - transit.projected.high),
+    high: Math.max(0, budget - car.projected.low - bike.projected.low - transit.projected.low),
   }
 }
 
@@ -107,7 +114,7 @@ function balanceModalSplit(indicators: IndicatorResult[]): void {
  * judgment the tool refuses to make (§7). Deltas are normalised by an
  * indicator-scale constant so no unit dominates.
  */
-function spatialise(indicators: IndicatorResult[]): ArrondissementImpact[] {
+function spatialise(indicators: IndicatorResult[], context: EngineContext): ArrondissementImpact[] {
   const scales: Partial<Record<IndicatorId, number>> = {
     airQuality: 10,
     heatIsland: 0.5,
@@ -124,7 +131,7 @@ function spatialise(indicators: IndicatorResult[]): ArrondissementImpact[] {
         low: ind.projected.low - ind.baseline,
         high: ind.projected.high - ind.baseline,
       }
-      const local = scaleRange(delta, spatialWeight(ind.id, code))
+      const local = scaleRange(delta, spatialWeight(ind.id, code, context.floodAreaShares))
       perIndicator[ind.id] = local
       const def = composited.find((d) => d.id === ind.id)
       if (def) {

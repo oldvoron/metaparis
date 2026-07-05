@@ -90,7 +90,7 @@ export default function IndicatorDashboard({ result, mapMetric, onSelectMetric }
             {result.inequality.topLosing.map((c) => `${c}e`).join(', ')}
           </small>
         </span>,
-        'placeholder',
+        'illustrative heuristic',
       )}
     </section>
   )

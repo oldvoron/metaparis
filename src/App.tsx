@@ -6,11 +6,12 @@ import ParameterPanel from './components/ParameterPanel/ParameterPanel'
 import IndicatorDashboard, {
   type MapMetric,
 } from './components/IndicatorDashboard/IndicatorDashboard'
+import MethodologyPanel from './components/MethodologyPanel/MethodologyPanel'
 import { loadParisLayers, loadBaseline, type ParisLayers } from './lib/loadData'
 import type { Baseline } from './lib/types'
 import { applyScenario } from './scenario-engine/engine'
 import { FREE_MODE_ID, PACKAGES } from './scenario-engine/packages'
-import type { ScenarioParams } from './scenario-engine/types'
+import type { EngineContext, ScenarioParams } from './scenario-engine/types'
 import { cssVariables, indicatorHues } from './theme/tokens'
 import './styles.css'
 
@@ -28,6 +29,7 @@ export default function App() {
   const [packageId, setPackageId] = useState<string>(DEFAULT_PACKAGE.id)
   const [params, setParams] = useState<ScenarioParams>(DEFAULT_PACKAGE.params)
   const [mapMetric, setMapMetric] = useState<MapMetric>(null)
+  const [methodologyOpen, setMethodologyOpen] = useState(false)
 
   useEffect(() => {
     Promise.all([loadParisLayers(), loadBaseline()])
@@ -35,7 +37,16 @@ export default function App() {
       .catch((e: Error) => setError(e.message))
   }, [])
 
-  const result = useMemo(() => applyScenario(params), [params])
+  const engineContext = useMemo<EngineContext>(() => {
+    if (!data) return {}
+    const flood = data.baseline.citywide.floodExposure
+    return {
+      baselineOverrides: { floodExposure: flood.exposedThousands },
+      floodAreaShares: flood.floodAreaShares,
+    }
+  }, [data])
+
+  const result = useMemo(() => applyScenario(params, engineContext), [params, engineContext])
 
   const choropleth = useMemo<ChoroplethState | null>(() => {
     if (!mapMetric) return null
@@ -70,7 +81,13 @@ export default function App() {
         <span className="subtitle">
           scenario instrument · Ville de Paris intra-muros · horizon 2050 · all values are ranges
         </span>
+        <button className="methodology-button" onClick={() => setMethodologyOpen(true)}>
+          Methodology &amp; sources
+        </button>
       </header>
+      {methodologyOpen && data && (
+        <MethodologyPanel baseline={data.baseline} onClose={() => setMethodologyOpen(false)} />
+      )}
       <div className="app-body">
         {error && <p className="app-status">Failed to load data: {error}</p>}
         {!error && !data && <p className="app-status">Loading base layers…</p>}

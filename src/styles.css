@@ -260,6 +260,15 @@ body {
   border-style: dashed;
 }
 
+.confidence-measured {
+  border-style: solid;
+}
+
+.confidence-modelled-range,
+.confidence-illustrative-heuristic {
+  border-style: dotted;
+}
+
 .inequality-drill {
   display: block;
   font-family: var(--font-interface);
@@ -351,4 +360,113 @@ body {
   place-items: center;
   height: 100%;
   color: var(--graphite-soft);
+}
+
+/* methodology panel (§9) */
+.methodology-button {
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--graphite);
+  font: inherit;
+  font-size: 0.74rem;
+  padding: 0.2rem 0.7rem;
+  cursor: pointer;
+  color: var(--graphite);
+}
+
+.methodology-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.methodology-overlay {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--graphite) 35%, transparent);
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding: 3vh 4vw;
+}
+
+.methodology-panel {
+  background: var(--paper);
+  border: 1px solid var(--graphite);
+  max-width: 60rem;
+  width: 100%;
+  overflow-y: auto;
+  padding: 1.4rem 1.8rem;
+}
+
+.methodology-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--graphite);
+  margin-bottom: 0.8rem;
+}
+
+.methodology-header h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+
+.methodology-close {
+  background: none;
+  border: 1px solid var(--graphite);
+  font: inherit;
+  font-size: 0.72rem;
+  padding: 0.15rem 0.6rem;
+  cursor: pointer;
+}
+
+.methodology-panel section {
+  margin-bottom: 1.1rem;
+}
+
+.methodology-panel h3 {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--graphite-soft);
+  margin: 0 0 0.35rem;
+}
+
+.methodology-panel p {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin: 0 0 0.5rem;
+}
+
+.methodology-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+}
+
+.methodology-table th {
+  text-align: left;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--graphite-soft);
+  border-bottom: 1px solid var(--graphite);
+  padding: 0.25rem 0.5rem 0.25rem 0;
+}
+
+.methodology-table td {
+  vertical-align: top;
+  border-bottom: 1px dotted var(--graphite-soft);
+  padding: 0.35rem 0.5rem 0.35rem 0;
+}
+
+.methodology-table a {
+  color: var(--accent);
+}
+
+.methodology-note {
+  font-size: 0.7rem;
+  color: var(--graphite-soft);
+  margin: 0.2rem 0 0;
 }

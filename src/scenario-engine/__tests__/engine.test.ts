@@ -82,6 +82,25 @@ describe('applyScenario', () => {
   })
 })
 
+describe('engine context (pipeline data injection)', () => {
+  it('overrides the flood baseline and drives flood weights from PPRI shares', () => {
+    const shares: Record<number, number> = Object.fromEntries(
+      Array.from({ length: 20 }, (_, i) => [i + 1, 0]),
+    )
+    shares[1] = 0.5 // only the 1er intersects PPRI in this synthetic context
+    const result = applyScenario(
+      { ...baselineParams, buildingHeight: 2 },
+      { baselineOverrides: { floodExposure: 300 }, floodAreaShares: shares },
+    )
+    const flood = result.indicators.find((i) => i.id === 'floodExposure')!
+    expect(flood.baseline).toBe(300)
+    const arr1 = result.arrondissements.find((a) => a.code === 1)!
+    const arr20 = result.arrondissements.find((a) => a.code === 20)!
+    expect(arr1.perIndicator.floodExposure!.high).toBeGreaterThan(0)
+    expect(arr20.perIndicator.floodExposure!.high).toBe(0)
+  })
+})
+
 describe('coefficient registry discipline', () => {
   it('every non-placeholder coefficient carries a source', () => {
     for (const c of COEFFICIENTS) {
