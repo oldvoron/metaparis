@@ -7,6 +7,8 @@ export interface ParisLayers {
   quartiers: GeoJSON.FeatureCollection
   water: GeoJSON.FeatureCollection
   ppri: GeoJSON.FeatureCollection
+  buildings: GeoJSON.FeatureCollection
+  streets: GeoJSON.FeatureCollection
 }
 
 async function fetchJson<T>(url: string): Promise<T> {
@@ -16,14 +18,19 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 export async function loadParisLayers(): Promise<ParisLayers> {
-  const topo = await fetchJson<Topology<Objects>>('/data/paris.topojson')
-  const layer = (name: string) =>
-    topojson.feature(topo, topo.objects[name]) as unknown as GeoJSON.FeatureCollection
+  const [topo, urban] = await Promise.all([
+    fetchJson<Topology<Objects>>('/data/paris.topojson'),
+    fetchJson<Topology<Objects>>('/data/urban.topojson'),
+  ])
+  const layer = (t: Topology<Objects>, name: string) =>
+    topojson.feature(t, t.objects[name]) as unknown as GeoJSON.FeatureCollection
   return {
-    arrondissements: layer('arrondissements'),
-    quartiers: layer('quartiers'),
-    water: layer('water'),
-    ppri: layer('ppri'),
+    arrondissements: layer(topo, 'arrondissements'),
+    quartiers: layer(topo, 'quartiers'),
+    water: layer(topo, 'water'),
+    ppri: layer(topo, 'ppri'),
+    buildings: layer(urban, 'buildings'),
+    streets: layer(urban, 'streets'),
   }
 }
 

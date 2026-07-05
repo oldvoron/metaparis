@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-05T15:47:41.986Z",
+  "generatedAt": "2026-07-05T16:04:22.422Z",
   "unit": "Ville de Paris intra-muros — 20 arrondissements",
   "arrondissements": [
     {
@@ -281,6 +281,24 @@
       "license": "ODbL",
       "retrievedAt": "2026-07-05T15:46:06.580Z",
       "notes": "Flood-risk sectors as integrated in the PLU bioclimatique. Zone codes R/V/BS/BSH/BC/BCH follow the PPRI de Paris legend; human-readable labels must be verified against the PPRI règlement during coefficient sourcing (stage 4)."
+    },
+    "buildings": {
+      "title": "Emprise bâtie de Paris",
+      "publisher": "APUR — Atelier Parisien d'Urbanisme (opendata.apur.org)",
+      "infoUrl": "https://opendata.apur.org/datasets/Apur::emprise-batie-paris/about",
+      "dataYear": "2025",
+      "license": "ODbL-1.0",
+      "retrievedAt": "2026-07-05T16:03:07.029Z",
+      "notes": "Aggregated building-envelope footprints (~128k), not individual buildings — the figure-ground mass for the schematic blocks (§8/§10). Also carries median building heights (h_med) for later block-height baselines."
+    },
+    "streets": {
+      "title": "Tronçons de voie — Paris (axes principaux)",
+      "publisher": "APUR — Atelier Parisien d'Urbanisme (opendata.apur.org)",
+      "infoUrl": "https://opendata.apur.org/datasets/Apur::troncon-voie-paris/about",
+      "dataYear": "2025",
+      "license": "ODbL-1.0",
+      "retrievedAt": "2026-07-05T16:03:07.909Z",
+      "notes": "Street network restricted to hierarchy levels 1–2 (major and secondary axes, ~9k of 25k segments) for atlas legibility; local streets read as figure-ground voids."
     },
     "insee-population": {
       "title": "Populations de référence 2023 — fichier d'ensemble",

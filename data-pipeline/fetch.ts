@@ -23,6 +23,50 @@ function rawPath(source: SourceEntry): string {
   return path.join(RAW_DIR, `${source.id}.${ext}`)
 }
 
+/**
+ * Pages through an ArcGIS FeatureServer/MapServer layer (resultOffset loop)
+ * and stores the concatenated GeoJSON FeatureCollection.
+ */
+async function downloadArcgis(source: SourceEntry): Promise<LockEntry> {
+  const pageSize = 3000
+  const features: unknown[] = []
+  for (let offset = 0; ; offset += pageSize) {
+    const params = new URLSearchParams({
+      where: source.arcgisWhere ?? '1=1',
+      outFields: (source.arcgisFields ?? []).join(','),
+      returnGeometry: 'true',
+      outSR: '4326',
+      geometryPrecision: '6',
+      resultOffset: String(offset),
+      resultRecordCount: String(pageSize),
+      f: 'geojson',
+    })
+    const res = await fetch(`${source.downloadUrl}/query?${params}`)
+    if (!res.ok) throw new Error(`${source.id}: HTTP ${res.status} at offset ${offset}`)
+    const page = (await res.json()) as {
+      features?: unknown[]
+      properties?: { exceededTransferLimit?: boolean }
+      exceededTransferLimit?: boolean
+      error?: { message?: string }
+    }
+    if (page.error) throw new Error(`${source.id}: ${page.error.message ?? 'ArcGIS error'}`)
+    features.push(...(page.features ?? []))
+    process.stdout.write(`\r  ${source.id}: ${features.length} features`)
+    const more = page.exceededTransferLimit ?? page.properties?.exceededTransferLimit ?? false
+    if (!more || (page.features ?? []).length === 0) break
+  }
+  process.stdout.write('\n')
+  const body = Buffer.from(JSON.stringify({ type: 'FeatureCollection', features }))
+  await writeFile(rawPath(source), body)
+  return {
+    id: source.id,
+    url: source.downloadUrl,
+    retrievedAt: new Date().toISOString(),
+    sha256: createHash('sha256').update(body).digest('hex'),
+    bytes: body.length,
+  }
+}
+
 async function download(source: SourceEntry): Promise<LockEntry> {
   const res = await fetch(source.downloadUrl, { redirect: 'follow' })
   if (!res.ok) {
@@ -61,7 +105,7 @@ export async function fetchAll(force = false): Promise<LockFile> {
       continue
     }
     console.log(`  ${source.id}: downloading…`)
-    lock[source.id] = await download(source)
+    lock[source.id] = source.format === 'arcgis' ? await downloadArcgis(source) : await download(source)
     console.log(`  ${source.id}: ${lock[source.id].bytes} bytes`)
   }
 

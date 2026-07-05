@@ -12,6 +12,7 @@ import { SOURCES } from './sources.manifest.js'
 
 const KNOWN_PPRI_ZONES = new Set(['R', 'V', 'BS', 'BSH', 'BC', 'BCH'])
 const MAX_TOPOJSON_BYTES = 3 * 1024 * 1024
+const MAX_URBAN_BYTES = 6 * 1024 * 1024
 
 function assert(cond: boolean, msg: string): void {
   if (!cond) throw new Error(`VALIDATION FAILED: ${msg}`)
@@ -50,6 +51,26 @@ export async function validate(): Promise<void> {
   const { size } = await stat(topoPath)
   assert(size <= MAX_TOPOJSON_BYTES, `paris.topojson is ${size} bytes (> ${MAX_TOPOJSON_BYTES})`)
 
+  const urbanPath = path.join(OUT_DIR, 'urban.topojson')
+  const urban = JSON.parse(await readFile(urbanPath, 'utf8')) as Topology<Objects>
+  for (const expected of ['buildings', 'streets']) {
+    assert(expected in urban.objects, `missing urban.topojson layer "${expected}"`)
+  }
+  const urbanFeatures = (layer: string) =>
+    (topojson.feature(urban, urban.objects[layer]) as unknown as GeoJSON.FeatureCollection).features
+  // Envelopes sharing party walls are dissolved into contiguous block masses,
+  // so the feature count is far below the ~128k source envelopes.
+  const buildings = urbanFeatures('buildings')
+  assert(buildings.length > 8_000, `figure-ground looks truncated: ${buildings.length} block masses`)
+  const streets = urbanFeatures('streets')
+  assert(streets.length > 5_000, `street axes look truncated: ${streets.length} segments`)
+  for (const f of streets.slice(0, 100)) {
+    const lvl = f.properties?.level as number
+    assert(lvl === 1 || lvl === 2, `unexpected street hierarchy level ${lvl}`)
+  }
+  const { size: urbanSize } = await stat(urbanPath)
+  assert(urbanSize <= MAX_URBAN_BYTES, `urban.topojson is ${urbanSize} bytes (> ${MAX_URBAN_BYTES})`)
+
   const baseline = JSON.parse(await readFile(path.join(OUT_DIR, 'baseline.json'), 'utf8')) as {
     arrondissements: { code: number; population: { value: number; sourceId: string } }[]
     sources: Record<string, { retrievedAt: string | null; dataYear: string; license: string }>
@@ -72,7 +93,8 @@ export async function validate(): Promise<void> {
   console.log(
     `  ✓ 20 arrondissements, 80 quartiers, ${water.length} water features, ${ppri.length} PPRI zone categories`,
   )
-  console.log(`  ✓ paris.topojson ${(size / 1024).toFixed(0)} KiB (budget ${MAX_TOPOJSON_BYTES / 1024} KiB)`)
+  console.log(`  ✓ figure-ground: ${buildings.length} building envelopes, ${streets.length} street axes`)
+  console.log(`  ✓ paris.topojson ${(size / 1024).toFixed(0)} KiB, urban.topojson ${(urbanSize / 1024).toFixed(0)} KiB`)
   console.log(`  ✓ population total ${totalPop.toLocaleString('en')} (2023, INSEE)`)
   console.log(`  ✓ all ${SOURCES.length} sources carry publisher/year/license/retrievedAt`)
 }

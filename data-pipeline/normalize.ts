@@ -60,4 +60,30 @@ export async function normalize(): Promise<void> {
     `-i ${tmp('arrondissements.geojson')} ${tmp('quartiers.geojson')} ${tmp('water.geojson')} ${tmp('ppri.geojson')} combine-files
      -o format=topojson quantization=1e5 target=* ${path.join(OUT_DIR, 'paris.topojson')}`,
   )
+
+  // Figure-ground mass: heavy simplification is fine — the layer is a schematic
+  // device (§10), never a building-accurate reconstruction.
+  await mapshaper.runCommands(
+    `-i ${raw('buildings.geojson')}
+     -filter-fields
+     -dissolve2
+     -explode
+     -filter-slivers min-area=80m2
+     -simplify 8% keep-shapes
+     -clean
+     -o ${tmp('buildings.geojson')}`,
+  )
+
+  await mapshaper.runCommands(
+    `-i ${raw('streets.geojson')}
+     -filter-fields niv_sollicitation
+     -rename-fields level=niv_sollicitation
+     -simplify 40% keep-shapes
+     -o ${tmp('streets.geojson')}`,
+  )
+
+  await mapshaper.runCommands(
+    `-i ${tmp('buildings.geojson')} ${tmp('streets.geojson')} combine-files
+     -o format=topojson quantization=2e4 target=* ${path.join(OUT_DIR, 'urban.topojson')}`,
+  )
 }

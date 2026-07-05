@@ -13,14 +13,18 @@ export interface SourceEntry {
   publisher: string
   /** Human-readable dataset page. */
   infoUrl: string
-  /** Machine download URL used by the fetch step. */
+  /** Machine download URL used by the fetch step; for `arcgis` this is the layer endpoint. */
   downloadUrl: string
   /** Year (or span) of the underlying data, not of retrieval. */
   dataYear: string
   license: string
-  format: 'geojson' | 'zip' | 'json'
+  format: 'geojson' | 'zip' | 'json' | 'arcgis'
   /** Which pipeline output this feeds. */
   role: string
+  /** Optional WHERE clause for `arcgis` sources. */
+  arcgisWhere?: string
+  /** Attribute fields to keep for `arcgis` sources (empty = geometry only). */
+  arcgisFields?: string[]
   notes?: string
 }
 
@@ -76,6 +80,35 @@ export const SOURCES: SourceEntry[] = [
     role: 'paris.topojson#ppri',
     notes:
       'Flood-risk sectors as integrated in the PLU bioclimatique. Zone codes R/V/BS/BSH/BC/BCH follow the PPRI de Paris legend; human-readable labels must be verified against the PPRI règlement during coefficient sourcing (stage 4).',
+  },
+  {
+    id: 'buildings',
+    title: 'Emprise bâtie de Paris',
+    publisher: 'APUR — Atelier Parisien d\'Urbanisme (opendata.apur.org)',
+    infoUrl: 'https://opendata.apur.org/datasets/Apur::emprise-batie-paris/about',
+    downloadUrl: 'https://carto2.apur.org/apur/rest/services/OPENDATA/EMPRISE_BATIE_PARIS/MapServer/0',
+    dataYear: '2025',
+    license: 'ODbL-1.0',
+    format: 'arcgis',
+    arcgisFields: [],
+    role: 'urban.topojson#buildings',
+    notes:
+      'Aggregated building-envelope footprints (~128k), not individual buildings — the figure-ground mass for the schematic blocks (§8/§10). Also carries median building heights (h_med) for later block-height baselines.',
+  },
+  {
+    id: 'streets',
+    title: 'Tronçons de voie — Paris (axes principaux)',
+    publisher: 'APUR — Atelier Parisien d\'Urbanisme (opendata.apur.org)',
+    infoUrl: 'https://opendata.apur.org/datasets/Apur::troncon-voie-paris/about',
+    downloadUrl: 'https://carto2.apur.org/apur/rest/services/OPENDATA/TRONCON_VOIE_PARIS/MapServer/0',
+    dataYear: '2025',
+    license: 'ODbL-1.0',
+    format: 'arcgis',
+    arcgisWhere: 'niv_sollicitation <= 2',
+    arcgisFields: ['niv_sollicitation'],
+    role: 'urban.topojson#streets',
+    notes:
+      'Street network restricted to hierarchy levels 1–2 (major and secondary axes, ~9k of 25k segments) for atlas legibility; local streets read as figure-ground voids.',
   },
   {
     id: 'insee-population',

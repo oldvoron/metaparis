@@ -1,27 +1,30 @@
 /**
- * Design tokens (spec §8). Values here are stage-2 placeholders in the right
- * register — archival paper, graphite hairlines, one muted accent. Stage 5
- * refines them; nothing outside this file may hardcode a colour.
+ * Design tokens (spec §8). Palette drawn from the material colours of Paris:
+ * pierre de taille limestone (background), zinc rooftops (building mass),
+ * Seine slate (water), vert Wallace (the single accent — fountains, Morris
+ * columns, Métro ironwork). Stage 5 refines; nothing outside this file may
+ * hardcode a colour.
  *
- * Deliberately NO red/green evaluative pairs anywhere (spec §7/§8).
+ * Deliberately NO red/green evaluative pairs anywhere (spec §7/§8): the accent
+ * green marks selection state only, never a "good" value.
  */
 export const palette = {
-  /** Warm off-white, archival paper — page and map background. */
-  paper: '#f4f0e6',
-  /** Slightly deeper paper for panels. */
-  paperShade: '#ece7d9',
-  /** Graphite grey — borders, hairlines, primary text. */
-  graphite: '#3d3d3a',
-  /** Lighter graphite for secondary text and quartier lines. */
-  graphiteSoft: '#8a887f',
-  /** Single muted accent (dusty terracotta) — active selection only. */
-  accent: '#b06a4f',
-  /** Aggregated quartier blocks at rest. */
-  block: '#e3ddcc',
-  /** The Seine — the one more saturated (still muted) element. */
-  water: '#7d98a3',
+  /** Pierre de taille — pale warm limestone, page and map background. */
+  paper: '#f1eee6',
+  /** Slightly deeper limestone for panels. */
+  paperShade: '#e8e4d8',
+  /** Near-black slate for borders and primary text. */
+  graphite: '#33383b',
+  /** Weathered zinc for secondary text and quartier hairlines. */
+  graphiteSoft: '#8b9198',
+  /** Vert Wallace — single muted accent, selection state only. */
+  accent: '#3e6b58',
+  /** Zinc rooftops — the figure-ground building mass. */
+  block: '#aab3ba',
+  /** The Seine — slate blue, the one more saturated element. */
+  water: '#5d7f94',
   /** PPRI flood-risk wash — neutral single-hue intensity, not alarm-coloured. */
-  flood: '#a9b8bf',
+  flood: '#b4c3cb',
 } as const
 
 export const typography = {

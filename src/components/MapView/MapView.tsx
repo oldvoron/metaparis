@@ -45,6 +45,9 @@ export default function MapView({ layers, selected, onSelect }: MapViewProps) {
       dragRotate: false,
     })
     map.touchZoomRotate.disableRotation()
+    if (import.meta.env.DEV) {
+      ;(window as unknown as { __map?: maplibregl.Map }).__map = map
+    }
     map.addControl(
       new maplibregl.AttributionControl({
         compact: true,
@@ -60,6 +63,8 @@ export default function MapView({ layers, selected, onSelect }: MapViewProps) {
       map.addSource('ppri', { type: 'geojson', data: layers.ppri })
       map.addSource('water', { type: 'geojson', data: layers.water })
       map.addSource('quartiers', { type: 'geojson', data: layers.quartiers })
+      map.addSource('buildings', { type: 'geojson', data: layers.buildings })
+      map.addSource('streets', { type: 'geojson', data: layers.streets })
       map.addSource('arrondissements', {
         type: 'geojson',
         data: layers.arrondissements,
@@ -70,25 +75,37 @@ export default function MapView({ layers, selected, onSelect }: MapViewProps) {
         id: 'ppri-fill',
         type: 'fill',
         source: 'ppri',
-        paint: { 'fill-color': palette.flood, 'fill-opacity': 0.28 },
-      })
-      map.addLayer({
-        id: 'quartier-fill',
-        type: 'fill',
-        source: 'quartiers',
-        paint: { 'fill-color': palette.block, 'fill-opacity': 0.55 },
+        paint: { 'fill-color': palette.flood, 'fill-opacity': 0.3 },
       })
       map.addLayer({
         id: 'quartier-line',
         type: 'line',
         source: 'quartiers',
-        paint: { 'line-color': palette.graphiteSoft, 'line-width': 0.4, 'line-opacity': 0.7 },
+        paint: { 'line-color': palette.graphiteSoft, 'line-width': 0.35, 'line-opacity': 0.5 },
+      })
+      // Figure-ground: zinc building mass on limestone; local streets read as voids.
+      map.addLayer({
+        id: 'building-fill',
+        type: 'fill',
+        source: 'buildings',
+        paint: { 'fill-color': palette.block, 'fill-opacity': 0.75 },
+      })
+      // Major/secondary axes carved through the mass in paper colour.
+      map.addLayer({
+        id: 'street-line',
+        type: 'line',
+        source: 'streets',
+        paint: {
+          'line-color': palette.paper,
+          'line-width': ['case', ['==', ['get', 'level'], 1], 2.2, 1.1],
+          'line-opacity': 0.9,
+        },
       })
       map.addLayer({
         id: 'water-fill',
         type: 'fill',
         source: 'water',
-        paint: { 'fill-color': palette.water, 'fill-opacity': 0.85 },
+        paint: { 'fill-color': palette.water, 'fill-opacity': 0.9 },
       })
       map.addLayer({
         id: 'arr-selected',
