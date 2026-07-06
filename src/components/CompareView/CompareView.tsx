@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
-import MapView, { type ChoroplethState } from '../MapView/MapView'
+import MapView from '../MapView/MapView'
+import MapLegend from '../MapLegend/MapLegend'
+import { buildSharedScales, type ChoroplethScale } from '../../lib/choropleth'
 import type { ParisLayers } from '../../lib/loadData'
 import { applyScenario } from '../../scenario-engine/engine'
 import { PACKAGES } from '../../scenario-engine/packages'
@@ -30,12 +32,13 @@ const METRICS: { id: CompareMetric; label: string }[] = [
 
 const SUMMARY_IDS: IndicatorId[] = ['modalCar', 'modalBike', 'airQuality', 'heatIsland', 'canopyCover', 'floodExposure']
 
-function midpoints(result: EngineResult, metric: CompareMetric): number[] {
-  return result.arrondissements.map((a) => {
-    if (metric === 'composite') return (a.score.low + a.score.high) / 2
-    const r = a.perIndicator[metric]
-    return r ? (r.low + r.high) / 2 : 0
-  })
+function midpointsByArr(result: EngineResult, metric: CompareMetric): Record<number, number> {
+  const out: Record<number, number> = {}
+  for (const a of result.arrondissements) {
+    const r = metric === 'composite' ? a.score : a.perIndicator[metric]
+    out[a.code] = r ? (r.low + r.high) / 2 : 0
+  }
+  return out
 }
 
 function canopyByArr(result: EngineResult): Record<number, number> {
@@ -69,18 +72,17 @@ export default function CompareView({ layers, engineContext, currentParams, curr
   const resultA = useMemo(() => applyScenario(paramsOf(aId), engineContext), [aId, currentParams, engineContext])
   const resultB = useMemo(() => applyScenario(paramsOf(bId), engineContext), [bId, currentParams, engineContext])
 
-  const [choroA, choroB] = useMemo<[ChoroplethState, ChoroplethState]>(() => {
-    const midsA = midpoints(resultA, metric)
-    const midsB = midpoints(resultB, metric)
-    const maxAbs = Math.max(...midsA.map(Math.abs), ...midsB.map(Math.abs), 1e-9)
-    const toState = (mids: number[]): ChoroplethState => {
-      const intensity: Record<number, number> = {}
-      mids.forEach((m, i) => {
-        intensity[i + 1] = Math.abs(m) / maxAbs
-      })
-      return { color: indicatorHues[metric], intensity }
-    }
-    return [toState(midsA), toState(midsB)]
+  const [choroA, choroB] = useMemo<[ChoroplethScale, ChoroplethScale]>(() => {
+    const label =
+      metric === 'composite' ? 'Composite (physical exposures)' : indicatorById[metric].label
+    const unit = metric === 'composite' ? 'index' : indicatorById[metric].unit
+    return buildSharedScales(
+      midpointsByArr(resultA, metric),
+      midpointsByArr(resultB, metric),
+      indicatorHues[metric],
+      label,
+      unit,
+    )
   }, [resultA, resultB, metric])
 
   const registerMap = (index: 0 | 1) => (map: maplibregl.Map) => {
@@ -124,7 +126,10 @@ export default function CompareView({ layers, engineContext, currentParams, curr
             {m.label}
           </button>
         ))}
-        <span className="compare-note">shared intensity scale · monochrome per indicator</span>
+        <span className="compare-note">shared scale on both maps · monochrome per indicator</span>
+      </div>
+      <div className="compare-legend-row">
+        <MapLegend scale={choroA} />
       </div>
       <div className="compare-panes">
         {([0, 1] as const).map((i) => {

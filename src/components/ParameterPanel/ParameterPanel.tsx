@@ -1,5 +1,6 @@
 import { PARAMETERS } from '../../scenario-engine/parameters'
 import type { ParameterDomain, ScenarioParams } from '../../scenario-engine/types'
+import InfoTip from '../InfoTip/InfoTip'
 
 interface ParameterPanelProps {
   params: ScenarioParams
@@ -9,18 +10,28 @@ interface ParameterPanelProps {
 
 const DOMAINS: ParameterDomain[] = ['mobility', 'greening', 'built form', 'governance']
 
-/** The nine adjustable parameters (spec §4), grouped by domain. */
+/**
+ * The nine adjustable parameters (spec §4), grouped by domain in collapsible
+ * sections (revision brief #1) so the panel does not permanently compete with
+ * the map for width. All groups start open; state is per-group.
+ */
 export default function ParameterPanel({ params, onChange }: ParameterPanelProps) {
   return (
     <section className="parameter-panel">
       <h2 className="panel-title">Parameters</h2>
       {DOMAINS.map((domain) => (
-        <fieldset key={domain} className="param-domain">
-          <legend>{domain}</legend>
+        <details key={domain} className="param-domain" open>
+          <summary>{domain}</summary>
           {PARAMETERS.filter((p) => p.domain === domain).map((p) => (
-            <label key={p.id} className="param" title={p.description}>
+            <label key={p.id} className="param">
               <span className="param-label">
-                {p.label}
+                <span className="param-name">
+                  {p.label}
+                  <InfoTip
+                    definition={p.description}
+                    baseline={`Baseline (status quo): ${p.baseline} ${p.unit}`}
+                  />
+                </span>
                 <span className="param-value data-value">
                   {params[p.id]} <small>{p.unit}</small>
                 </span>
@@ -35,7 +46,7 @@ export default function ParameterPanel({ params, onChange }: ParameterPanelProps
               />
             </label>
           ))}
-        </fieldset>
+        </details>
       ))}
     </section>
   )

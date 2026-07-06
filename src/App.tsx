@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import MapView, { type ChoroplethState } from './components/MapView/MapView'
+import MapView from './components/MapView/MapView'
+import MapLegend from './components/MapLegend/MapLegend'
+import { buildChoroplethScale, type ChoroplethScale } from './lib/choropleth'
+import { indicatorById } from './scenario-engine/indicators'
 import ArrondissementDrilldown from './components/ArrondissementDrilldown/ArrondissementDrilldown'
 import ScenarioPackageSelector from './components/ScenarioPackageSelector/ScenarioPackageSelector'
 import ParameterPanel from './components/ParameterPanel/ParameterPanel'
@@ -78,19 +81,17 @@ export default function App() {
     return out
   }, [result])
 
-  const choropleth = useMemo<ChoroplethState | null>(() => {
+  const choroplethScale = useMemo<ChoroplethScale | null>(() => {
     if (!mapMetric) return null
-    const midpoints = result.arrondissements.map((a) => {
-      if (mapMetric === 'composite') return (a.score.low + a.score.high) / 2
-      const r = a.perIndicator[mapMetric]
-      return r ? (r.low + r.high) / 2 : 0
-    })
-    const maxAbs = Math.max(...midpoints.map(Math.abs), 1e-9)
-    const intensity: Record<number, number> = {}
-    result.arrondissements.forEach((a, i) => {
-      intensity[a.code] = Math.abs(midpoints[i]) / maxAbs
-    })
-    return { color: indicatorHues[mapMetric], intensity }
+    const values: Record<number, number> = {}
+    for (const a of result.arrondissements) {
+      const r = mapMetric === 'composite' ? a.score : a.perIndicator[mapMetric]
+      values[a.code] = r ? (r.low + r.high) / 2 : 0
+    }
+    const label =
+      mapMetric === 'composite' ? 'Composite (physical exposures)' : indicatorById[mapMetric].label
+    const unit = mapMetric === 'composite' ? 'index' : indicatorById[mapMetric].unit
+    return buildChoroplethScale(values, indicatorHues[mapMetric], label, unit)
   }, [mapMetric, result])
 
   const selectPackage = (id: string) => {
@@ -146,11 +147,12 @@ export default function App() {
                 layers={data.layers}
                 selected={selected}
                 onSelect={setSelected}
-                choropleth={choropleth}
+                choropleth={choroplethScale}
                 canopyByArr={canopyByArr}
                 axonometric={axonometric}
                 extrusionByArr={extrusionByArr}
               />
+              {choroplethScale && <MapLegend scale={choroplethScale} />}
               <button className="axo-toggle" onClick={() => setAxonometric((v) => !v)}>
                 {axonometric ? 'Plan view' : 'Axonometric'}
               </button>

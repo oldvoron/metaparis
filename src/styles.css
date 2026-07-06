@@ -93,8 +93,10 @@ body {
   padding: 0.1rem 0.4rem;
 }
 
+/* Rebalanced ≈22 / 56 / 22 (revision brief #1); clamps keep panels readable
+   on narrow viewports, and all text wraps rather than truncates (#2/#3). */
 .left-panel {
-  width: 272px;
+  width: clamp(250px, 22vw, 360px);
   flex-shrink: 0;
   border-right: 1px solid var(--graphite);
   background: var(--paper-shade);
@@ -103,7 +105,7 @@ body {
 }
 
 .right-panel {
-  width: 300px;
+  width: clamp(280px, 22vw, 380px);
   flex-shrink: 0;
   border-left: 1px solid var(--graphite);
   background: var(--paper-shade);
@@ -195,12 +197,108 @@ body {
   padding: 0.3rem 0 0;
 }
 
-.param-domain legend {
+.param-domain summary {
   font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--graphite-soft);
-  padding-right: 0.4rem;
+  cursor: pointer;
+  padding: 0.15rem 0 0.35rem;
+  list-style-position: inside;
+}
+
+.param-domain summary:hover {
+  color: var(--accent);
+}
+
+.param-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+/* info tip (revision brief #4) */
+.infotip {
+  display: inline-block;
+  position: relative;
+}
+
+.infotip summary {
+  list-style: none;
+  display: inline-grid;
+  place-items: center;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 1px solid var(--graphite-soft);
+  border-radius: 50%;
+  font-size: 0.6rem;
+  font-style: italic;
+  font-family: Georgia, serif;
+  color: var(--graphite-soft);
+  cursor: help;
+  line-height: 1;
+}
+
+.infotip summary::-webkit-details-marker {
+  display: none;
+}
+
+.infotip[open] summary,
+.infotip summary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.right-panel .infotip-pop {
+  left: auto;
+  right: -0.4rem;
+}
+
+.infotip-pop {
+  position: absolute;
+  z-index: 40;
+  top: 1.3rem;
+  left: -0.4rem;
+  width: 17rem;
+  max-width: 70vw;
+  background: var(--paper);
+  border: 1px solid var(--graphite);
+  padding: 0.6rem 0.7rem;
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--graphite) 25%, transparent);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  text-align: left;
+  white-space: normal;
+  cursor: auto;
+}
+
+.infotip-definition {
+  margin: 0 0 0.4rem;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--graphite);
+}
+
+.infotip-source {
+  margin: 0.35rem 0 0;
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.infotip-source a {
+  color: var(--accent);
+}
+
+.infotip-baseline {
+  margin: 0.35rem 0 0;
+  font-size: 0.7rem;
+}
+
+.infotip-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.66rem;
+  color: var(--graphite-soft);
 }
 
 .param {
@@ -212,16 +310,17 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
   font-size: 0.76rem;
 }
 
+/* No ellipsis anywhere (revision brief #3): values wrap onto a second line. */
 .param-value {
   font-size: 0.72rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 55%;
+  white-space: normal;
+  text-align: right;
+  flex: 1 1 auto;
 }
 
 .param-value small {
@@ -264,6 +363,15 @@ body {
 .indicator-title {
   font-size: 0.76rem;
   font-weight: 600;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.modal-row > span:first-child {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
 }
 
 .indicator-value {
@@ -332,7 +440,8 @@ body {
 .drill-indicators dd {
   margin: 0;
   font-size: 0.74rem;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: right;
 }
 
 .source-inline {
@@ -520,6 +629,92 @@ body {
   margin: 0;
   font-size: 0.7rem;
   white-space: nowrap;
+}
+
+/* map legend (revision brief #6) */
+.map-legend {
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  border: 1px solid var(--graphite);
+  padding: 0.45rem 0.6rem;
+  font-size: 0.68rem;
+  color: var(--graphite);
+}
+
+.map-wrap .map-legend {
+  position: absolute;
+  bottom: 0.7rem;
+  left: 0.7rem;
+  z-index: 5;
+  max-width: 15rem;
+}
+
+.map-legend-title {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.map-legend ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.map-legend-swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 0.7rem;
+  border: 0.5px solid var(--graphite-soft);
+}
+
+.map-legend-zero {
+  color: var(--graphite-soft);
+  font-style: italic;
+}
+
+.map-legend-note {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--graphite-soft);
+  font-size: 0.62rem;
+}
+
+.compare-legend-row {
+  border-bottom: 1px solid var(--graphite);
+  background: var(--paper-shade);
+  padding: 0.35rem 1rem;
+}
+
+.compare-legend-row .map-legend {
+  border: none;
+  background: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.compare-legend-row .map-legend-title {
+  margin-bottom: 0;
+}
+
+.compare-legend-row .map-legend ul {
+  flex-direction: row;
+  gap: 0.7rem;
+}
+
+.compare-legend-row .map-legend-note {
+  margin-top: 0;
+  margin-left: auto;
 }
 
 /* methodology panel (§9) */

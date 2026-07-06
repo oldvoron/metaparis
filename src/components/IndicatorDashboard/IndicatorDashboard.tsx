@@ -1,6 +1,7 @@
 import type { EngineResult, IndicatorId } from '../../scenario-engine/types'
 import { indicatorById } from '../../scenario-engine/indicators'
 import { formatRange, worstConfidence } from '../../lib/format'
+import InfoTip from '../InfoTip/InfoTip'
 
 /** What the map choropleth is keyed to. */
 export type MapMetric = IndicatorId | 'composite' | null
@@ -59,19 +60,35 @@ export default function IndicatorDashboard({ result, mapMetric, onSelectMetric }
     title: string,
     body: React.ReactNode,
     confidence: string,
+    info?: React.ReactNode,
   ) => (
     <button
       key={metric}
       className={`indicator-card ${mapMetric === metric ? 'indicator-card-active' : ''}`}
       onClick={() => onSelectMetric(mapMetric === metric ? null : metric)}
     >
-      <span className="indicator-title">{title}</span>
+      <span className="indicator-title">
+        {title}
+        {info}
+      </span>
       {body}
       <span className={`confidence-badge confidence-${confidence.replace(/\s+/g, '-')}`}>
         {confidence}
       </span>
     </button>
   )
+
+  const infoFor = (id: IndicatorId) => {
+    const def = indicatorById[id]
+    return (
+      <InfoTip
+        definition={def.description}
+        confidence={def.baselineConfidence}
+        source={def.baselineSource}
+        baseline={`Baseline: ${def.baseline} ${def.unit}`}
+      />
+    )
+  }
 
   return (
     <section className="indicator-dashboard">
@@ -83,7 +100,10 @@ export default function IndicatorDashboard({ result, mapMetric, onSelectMetric }
         <span className="modal-rows">
           {MODAL_IDS.map((id) => (
             <span key={id} className="modal-row">
-              <span>{indicatorById[id].label}</span>
+              <span>
+                {indicatorById[id].label}
+                {infoFor(id)}
+              </span>
               <span className="data-value">{formatRange(ind(id).projected, 1, '%')}</span>
             </span>
           ))}
@@ -99,6 +119,7 @@ export default function IndicatorDashboard({ result, mapMetric, onSelectMetric }
             {formatRange(ind(id).projected, 1)} <small>{indicatorById[id].unit}</small>
           </span>,
           confidenceOf(result, [id]),
+          infoFor(id),
         ),
       )}
 
@@ -110,6 +131,11 @@ export default function IndicatorDashboard({ result, mapMetric, onSelectMetric }
           <small className="inequality-drill">{describeExtremes(result)}</small>
         </span>,
         'illustrative heuristic',
+        <InfoTip
+          definition="Coefficient of variation of a composite local-impact score across the 20 arrondissements — how unevenly the scenario's physical effects distribute over space."
+          confidence="illustrative heuristic"
+          baseline="Composite: equal-weight normalised deltas of air quality, heat island, canopy and flood exposure; modal shares are deliberately excluded (see Methodology)."
+        />,
       )}
     </section>
   )

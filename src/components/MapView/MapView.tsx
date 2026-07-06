@@ -6,10 +6,12 @@ import type { ParisLayers } from '../../lib/loadData'
 import { buildCanopyDots } from '../../lib/canopyDots'
 
 export interface ChoroplethState {
-  /** Hue for the active metric (one neutral hue per indicator, §8). */
-  color: string
-  /** Normalised intensity 0..1 per arrondissement code. */
-  intensity: Record<number, number>
+  /** Bin fill colours, light → dark (single-hue sequential ramp, §8). */
+  colors: string[]
+  /** Bin index (0–4) per arrondissement code. */
+  binOf: Record<number, number>
+  /** All-zero scenario: keep the map unfilled (the legend explains). */
+  zero: boolean
 }
 
 interface MapViewProps {
@@ -164,22 +166,14 @@ export default function MapView({
           'circle-opacity': 0.35,
         },
       })
-      // Indicator choropleth: monochrome intensity within a single hue (§8).
+      // Indicator choropleth: binned single-hue sequential fill (§8, revision #6).
       map.addLayer({
         id: 'arr-impact',
         type: 'fill',
         source: 'arrondissements',
         paint: {
           'fill-color': palette.graphite,
-          'fill-opacity': [
-            'interpolate',
-            ['linear'],
-            ['coalesce', ['feature-state', 'impact'], 0],
-            0,
-            0,
-            1,
-            0.62,
-          ],
+          'fill-opacity': 0,
         },
       })
       map.addLayer({
@@ -259,11 +253,28 @@ export default function MapView({
     const map = mapRef.current
     if (!map) return
     const apply = () => {
-      map.setPaintProperty('arr-impact', 'fill-color', choropleth?.color ?? palette.graphite)
+      const active = !!choropleth && !choropleth.zero
+      if (active) {
+        const c = choropleth.colors
+        map.setPaintProperty('arr-impact', 'fill-color', [
+          'step',
+          ['coalesce', ['feature-state', 'bin'], 0],
+          c[0],
+          0.5,
+          c[1],
+          1.5,
+          c[2],
+          2.5,
+          c[3],
+          3.5,
+          c[4],
+        ] as never)
+      }
+      map.setPaintProperty('arr-impact', 'fill-opacity', active ? 0.72 : 0)
       for (let code = 1; code <= 20; code++) {
         map.setFeatureState(
           { source: 'arrondissements', id: code },
-          { impact: choropleth?.intensity[code] ?? 0 },
+          { bin: choropleth?.binOf[code] ?? 0 },
         )
       }
     }
