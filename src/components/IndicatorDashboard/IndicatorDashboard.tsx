@@ -8,6 +8,7 @@ export type MapMetric = IndicatorId | 'composite' | null
 
 interface DashboardProps {
   result: EngineResult
+  year: number
   mapMetric: MapMetric
   onSelectMetric: (metric: MapMetric) => void
 }
@@ -52,7 +53,7 @@ function describeExtremes(result: EngineResult): string {
  * carries the weakest confidence tier feeding it. Clicking a card keys the
  * map choropleth to that indicator.
  */
-export default function IndicatorDashboard({ result, mapMetric, onSelectMetric }: DashboardProps) {
+export default function IndicatorDashboard({ result, year, mapMetric, onSelectMetric }: DashboardProps) {
   const ind = (id: IndicatorId) => result.indicators.find((i) => i.id === id)!
 
   const card = (
@@ -92,7 +93,7 @@ export default function IndicatorDashboard({ result, mapMetric, onSelectMetric }
 
   return (
     <section className="indicator-dashboard">
-      <h2 className="panel-title">Indicators · 2050, conditional</h2>
+      <h2 className="panel-title">Indicators · {Math.round(year)}, conditional</h2>
 
       {card(
         'modalCar',

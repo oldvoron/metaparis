@@ -10,9 +10,10 @@ import type {
 } from './types'
 import { COEFFICIENTS } from './coefficients'
 import { INDICATORS } from './indicators'
-import { baselineParams } from './parameters'
+import { baselineParams, parameterById } from './parameters'
 import { ALL_ARRONDISSEMENTS, spatialWeight } from './spatialWeights'
 import { computeInequality } from './inequality'
+import { HORIZON_YEAR, rampFraction } from './temporal'
 
 /** Multiply a range by a scalar, keeping low ≤ high. */
 export function scaleRange(r: Range, s: number): Range {
@@ -42,7 +43,11 @@ function realisationFactor(params: ScenarioParams): number {
   return 0.7 + 0.3 * speed
 }
 
-export function applyScenario(params: ScenarioParams, context: EngineContext = {}): EngineResult {
+export function applyScenario(
+  params: ScenarioParams,
+  context: EngineContext = {},
+  year: number = HORIZON_YEAR,
+): EngineResult {
   const factor = realisationFactor(params)
 
   const contributionsByIndicator = new Map<IndicatorId, { coefficient: Coefficient; delta: Range }[]>()
@@ -50,7 +55,10 @@ export function applyScenario(params: ScenarioParams, context: EngineContext = {
     const paramDelta = params[coeff.intervention] - baselineParams[coeff.intervention]
     if (paramDelta === 0) continue
     const mediation = MEDIATED.has(coeff.intervention) ? factor : 1
-    const delta = scaleRange(coeff.deltaPerUnit, paramDelta * mediation)
+    // Temporal realisation: fraction of the 2050 effect present at `year`,
+    // per the domain-specific adoption ramp (revision brief #5).
+    const ramp = rampFraction(parameterById[coeff.intervention].domain, year)
+    const delta = scaleRange(coeff.deltaPerUnit, paramDelta * mediation * ramp)
     const list = contributionsByIndicator.get(coeff.indicator) ?? []
     list.push({ coefficient: coeff, delta })
     contributionsByIndicator.set(coeff.indicator, list)

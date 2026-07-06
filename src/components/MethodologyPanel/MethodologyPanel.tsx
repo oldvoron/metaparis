@@ -54,6 +54,15 @@ export default function MethodologyPanel({ baseline, onClose }: MethodologyPanel
             the regulatory PPRI reference flood (crue de type 1910). Should a pathway-dependent
             coefficient enter the registry, its pathway will be stated next to the number.
           </p>
+          <p>
+            Years before 2050 on the time scrubber show partial realisation of the 2050 state, not
+            separately sourced projections. The interpolation is deliberately not uniform:
+            mobility instruments follow an S-shaped adoption curve, greening a slow ease-in
+            (canopy matures over decades), built form a permitting lag followed by linear
+            accumulation. The warming figure shown alongside the scrubber is the French TRACC
+            reference trajectory (+2.0 °C in 2030, +2.7 °C in 2050 vs. pre-industrial) — context
+            for reading the numbers, not a driver of them.
+          </p>
         </section>
 
         <section>

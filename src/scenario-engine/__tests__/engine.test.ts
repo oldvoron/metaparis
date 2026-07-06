@@ -3,6 +3,7 @@ import { applyScenario, scaleRange } from '../engine'
 import { baselineParams } from '../parameters'
 import { PACKAGES } from '../packages'
 import { COEFFICIENTS } from '../coefficients'
+import { rampFraction } from '../temporal'
 
 describe('scaleRange', () => {
   it('keeps low ≤ high under negative scalars', () => {
@@ -79,6 +80,35 @@ describe('applyScenario', () => {
     expect(result.inequality.topGaining).toHaveLength(3)
     expect(result.inequality.topLosing).toHaveLength(3)
     expect(result.inequality.topGaining[0]).not.toBe(result.inequality.topLosing[0])
+  })
+})
+
+describe('temporal ramps (revision brief #5)', () => {
+  const pkg = () => PACKAGES.find((p) => p.id === 'paris-sans-voiture')!.params
+
+  it('is (near) baseline at 2026 and exactly the 2050 state at the horizon', () => {
+    const early = applyScenario(pkg(), {}, 2026)
+    for (const ind of early.indicators) {
+      expect(Math.abs(ind.projected.low - ind.baseline)).toBeLessThan(0.75)
+    }
+    expect(applyScenario(pkg(), {}, 2050)).toEqual(applyScenario(pkg()))
+  })
+
+  it('realises effects monotonically over the years', () => {
+    const airAt = (year: number) =>
+      applyScenario(pkg(), {}, year).indicators.find((i) => i.id === 'airQuality')!.projected.low
+    let prev = airAt(2026)
+    for (const year of [2032, 2038, 2044, 2050]) {
+      const cur = airAt(year)
+      expect(cur).toBeLessThanOrEqual(prev)
+      prev = cur
+    }
+  })
+
+  it('greening lags mobility mid-period (canopy matures slower than pricing bites)', () => {
+    expect(rampFraction('mobility', 2038)).toBeGreaterThan(rampFraction('greening', 2038))
+    expect(rampFraction('built form', 2029)).toBe(0)
+    expect(rampFraction('governance', 2027)).toBe(1)
   })
 })
 

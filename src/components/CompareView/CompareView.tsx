@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
 import MapView from '../MapView/MapView'
 import MapLegend from '../MapLegend/MapLegend'
+import TimeScrubber from '../TimeScrubber/TimeScrubber'
 import { buildSharedScales, type ChoroplethScale } from '../../lib/choropleth'
 import type { ParisLayers } from '../../lib/loadData'
 import { applyScenario } from '../../scenario-engine/engine'
@@ -16,6 +17,8 @@ type CompareMetric = IndicatorId | 'composite'
 interface CompareViewProps {
   layers: ParisLayers
   engineContext: EngineContext
+  year: number
+  onYearChange: (year: number) => void
   /** The configuration currently loaded in single view (may be free-mode). */
   currentParams: ScenarioParams
   currentLabel: string
@@ -56,7 +59,14 @@ function canopyByArr(result: EngineResult): Record<number, number> {
  * indicator layer on both, intensities normalised on a SHARED scale so the
  * two sides are directly comparable.
  */
-export default function CompareView({ layers, engineContext, currentParams, currentLabel }: CompareViewProps) {
+export default function CompareView({
+  layers,
+  engineContext,
+  year,
+  onYearChange,
+  currentParams,
+  currentLabel,
+}: CompareViewProps) {
   const [aId, setAId] = useState<string>('current')
   const [bId, setBId] = useState<string>(PACKAGES[0].id)
   const [metric, setMetric] = useState<CompareMetric>('airQuality')
@@ -69,8 +79,14 @@ export default function CompareView({ layers, engineContext, currentParams, curr
   ]
   const paramsOf = (id: string) => options.find((o) => o.id === id)!.params
 
-  const resultA = useMemo(() => applyScenario(paramsOf(aId), engineContext), [aId, currentParams, engineContext])
-  const resultB = useMemo(() => applyScenario(paramsOf(bId), engineContext), [bId, currentParams, engineContext])
+  const resultA = useMemo(
+    () => applyScenario(paramsOf(aId), engineContext, year),
+    [aId, currentParams, engineContext, year],
+  )
+  const resultB = useMemo(
+    () => applyScenario(paramsOf(bId), engineContext, year),
+    [bId, currentParams, engineContext, year],
+  )
 
   const [choroA, choroB] = useMemo<[ChoroplethScale, ChoroplethScale]>(() => {
     const label =
@@ -130,6 +146,9 @@ export default function CompareView({ layers, engineContext, currentParams, curr
       </div>
       <div className="compare-legend-row">
         <MapLegend scale={choroA} />
+      </div>
+      <div className="compare-time-row">
+        <TimeScrubber year={year} onChange={onYearChange} />
       </div>
       <div className="compare-panes">
         {([0, 1] as const).map((i) => {

@@ -11,6 +11,8 @@ import IndicatorDashboard, {
 } from './components/IndicatorDashboard/IndicatorDashboard'
 import MethodologyPanel from './components/MethodologyPanel/MethodologyPanel'
 import CompareView from './components/CompareView/CompareView'
+import TimeScrubber from './components/TimeScrubber/TimeScrubber'
+import { HORIZON_YEAR } from './scenario-engine/temporal'
 import { loadParisLayers, loadBaseline, type ParisLayers } from './lib/loadData'
 import type { Baseline } from './lib/types'
 import { applyScenario } from './scenario-engine/engine'
@@ -35,6 +37,7 @@ export default function App() {
   const [mapMetric, setMapMetric] = useState<MapMetric>(null)
   const [methodologyOpen, setMethodologyOpen] = useState(false)
   const [compareMode, setCompareMode] = useState(false)
+  const [year, setYear] = useState(HORIZON_YEAR)
 
   useEffect(() => {
     Promise.all([loadParisLayers(), loadBaseline()])
@@ -51,7 +54,7 @@ export default function App() {
     }
   }, [data])
 
-  const result = useMemo(() => applyScenario(params, engineContext), [params, engineContext])
+  const result = useMemo(() => applyScenario(params, engineContext, year), [params, engineContext, year])
 
   const [axonometric, setAxonometric] = useState(false)
 
@@ -129,6 +132,8 @@ export default function App() {
           <CompareView
             layers={data.layers}
             engineContext={engineContext}
+            year={year}
+            onYearChange={setYear}
             currentParams={params}
             currentLabel={
               PACKAGES.find((p) => p.id === packageId)?.name ??
@@ -159,10 +164,12 @@ export default function App() {
               {axonometric && (
                 <span className="axo-note">schematic quartier volumes — not a building reconstruction</span>
               )}
+              <TimeScrubber year={year} onChange={setYear} />
             </div>
             <div className="right-panel">
               <IndicatorDashboard
                 result={result}
+                year={year}
                 mapMetric={mapMetric}
                 onSelectMetric={setMapMetric}
               />
