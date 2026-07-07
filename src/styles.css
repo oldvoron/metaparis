@@ -158,6 +158,25 @@ body {
   bottom: 3.6rem;
 }
 
+.hex-toggle {
+  position: absolute;
+  top: 0.6rem;
+  right: 7.2rem;
+  z-index: 5;
+  background: var(--paper);
+  border: 1px solid var(--graphite);
+  font: inherit;
+  font-size: 0.72rem;
+  padding: 0.18rem 0.6rem;
+  cursor: pointer;
+  color: var(--graphite);
+}
+
+.hex-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .axo-toggle {
   position: absolute;
   top: 0.6rem;

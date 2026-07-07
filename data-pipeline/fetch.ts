@@ -19,7 +19,14 @@ export interface LockEntry {
 export type LockFile = Record<string, LockEntry>
 
 function rawPath(source: SourceEntry): string {
-  const ext = source.format === 'zip' ? 'zip' : source.format === 'json' ? 'json' : 'geojson'
+  const ext =
+    source.format === 'zip'
+      ? 'zip'
+      : source.format === 'json'
+        ? 'json'
+        : source.format === 'geotiff'
+          ? 'tiff'
+          : 'geojson'
   return path.join(RAW_DIR, `${source.id}.${ext}`)
 }
 

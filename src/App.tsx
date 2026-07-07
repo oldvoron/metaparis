@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import MapView from './components/MapView/MapView'
+import MapView, { type HexView } from './components/MapView/MapView'
 import MapLegend from './components/MapLegend/MapLegend'
-import { buildChoroplethScale, type ChoroplethScale } from './lib/choropleth'
+import { buildChoroplethScale, buildHexScale, type ChoroplethScale } from './lib/choropleth'
 import { indicatorById } from './scenario-engine/indicators'
 import ArrondissementDrilldown from './components/ArrondissementDrilldown/ArrondissementDrilldown'
 import ScenarioPackageSelector from './components/ScenarioPackageSelector/ScenarioPackageSelector'
@@ -38,6 +38,7 @@ export default function App() {
   const [methodologyOpen, setMethodologyOpen] = useState(false)
   const [compareMode, setCompareMode] = useState(false)
   const [year, setYear] = useState(HORIZON_YEAR)
+  const [hexResolution, setHexResolution] = useState(false)
 
   useEffect(() => {
     Promise.all([loadParisLayers(), loadBaseline()])
@@ -97,6 +98,24 @@ export default function App() {
     return buildChoroplethScale(values, indicatorHues[mapMetric], label, unit)
   }, [mapMetric, result])
 
+  // Hex overlay only applies to the two indicators with real sub-arrondissement
+  // structure (revision brief #6): canopy (vegShare) and heat island (builtShare
+  // as an Oke-style morphology proxy).
+  const hexMetric: 'canopyCover' | 'heatIsland' | null =
+    mapMetric === 'canopyCover' || mapMetric === 'heatIsland' ? mapMetric : null
+
+  const hexView = useMemo<HexView | null>(() => {
+    if (!hexResolution || !hexMetric || !data) return null
+    // The hex layer shows measured 2021 baseline structure (canopy / built
+    // density) at sub-arrondissement resolution; the scenario response is read
+    // at arrondissement resolution in the choropleth, so the hex field is not
+    // scenario-modulated (its legend says "measured baseline structure").
+    const field = hexMetric === 'canopyCover' ? 'vegShare' : 'builtShare'
+    const values = data.layers.hexes.features.map((f) => (f.properties?.[field] as number) ?? 0)
+    const { colors, breaks } = buildHexScale(values, indicatorHues[hexMetric])
+    return { field, colors, breaks }
+  }, [hexResolution, hexMetric, data])
+
   const selectPackage = (id: string) => {
     setPackageId(id)
     const pkg = PACKAGES.find((p) => p.id === id)
@@ -152,12 +171,33 @@ export default function App() {
                 layers={data.layers}
                 selected={selected}
                 onSelect={setSelected}
-                choropleth={choroplethScale}
+                choropleth={hexView ? null : choroplethScale}
                 canopyByArr={canopyByArr}
+                hexView={hexView}
                 axonometric={axonometric}
                 extrusionByArr={extrusionByArr}
               />
-              {choroplethScale && <MapLegend scale={choroplethScale} />}
+              {hexView ? (
+                <MapLegend
+                  scale={{
+                    label: hexMetric === 'canopyCover' ? 'Canopy (measured, hex)' : 'Built density (measured, hex)',
+                    unit: hexView.field === 'vegShare' ? 'share ≥3 m veg' : 'share built',
+                    colors: hexView.colors,
+                    breaks: hexView.breaks,
+                    binOf: {},
+                    zero: false,
+                    hue: '',
+                  }}
+                  absolute
+                />
+              ) : (
+                choroplethScale && <MapLegend scale={choroplethScale} />
+              )}
+              {hexMetric && (
+                <button className="hex-toggle" onClick={() => setHexResolution((v) => !v)}>
+                  {hexResolution ? 'Arrondissement view' : 'Hex view'}
+                </button>
+              )}
               <button className="axo-toggle" onClick={() => setAxonometric((v) => !v)}>
                 {axonometric ? 'Plan view' : 'Axonometric'}
               </button>

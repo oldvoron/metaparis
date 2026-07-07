@@ -9,6 +9,8 @@ export interface ParisLayers {
   ppri: GeoJSON.FeatureCollection
   buildings: GeoJSON.FeatureCollection
   streets: GeoJSON.FeatureCollection
+  /** Hex grid with measured vegShare/builtShare per cell (revision brief #6). */
+  hexes: GeoJSON.FeatureCollection
 }
 
 async function fetchJson<T>(url: string): Promise<T> {
@@ -18,9 +20,10 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 export async function loadParisLayers(): Promise<ParisLayers> {
-  const [topo, urban] = await Promise.all([
+  const [topo, urban, hexes] = await Promise.all([
     fetchJson<Topology<Objects>>('/data/paris.topojson'),
     fetchJson<Topology<Objects>>('/data/urban.topojson'),
+    fetchJson<GeoJSON.FeatureCollection>('/data/hexes.json'),
   ])
   const layer = (t: Topology<Objects>, name: string) =>
     topojson.feature(t, t.objects[name]) as unknown as GeoJSON.FeatureCollection
@@ -31,6 +34,7 @@ export async function loadParisLayers(): Promise<ParisLayers> {
     ppri: layer(topo, 'ppri'),
     buildings: layer(urban, 'buildings'),
     streets: layer(urban, 'streets'),
+    hexes,
   }
 }
 

@@ -33,10 +33,20 @@ function mix(a: string, b: string, t: number): string {
   return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`
 }
 
-/** Five shades from near-paper to a deepened version of the hue. */
+/**
+ * Five shades from a lightly tinted hue to a deepened version. The lightest
+ * bin stays visibly distinct from the paper background (starts at ~32 % hue,
+ * not near-white) so low-value cells read as data, not as empty map.
+ */
 export function sequentialRamp(hue: string): string[] {
-  const dark = mix(hue, palette.graphite, 0.35)
-  return [mix(palette.paper, hue, 0.18), mix(palette.paper, hue, 0.42), mix(palette.paper, hue, 0.68), hue, dark]
+  const dark = mix(hue, palette.graphite, 0.4)
+  return [
+    mix(palette.paper, hue, 0.32),
+    mix(palette.paper, hue, 0.55),
+    mix(palette.paper, hue, 0.78),
+    hue,
+    dark,
+  ]
 }
 
 /** Rounds a step size to 1/2/5 × 10^k. */
@@ -102,6 +112,22 @@ export function buildChoroplethScale(
     binOf: assignBins(values, b),
     zero: b.zero,
   }
+}
+
+/**
+ * Fixed 0..1 scale for a measured hex field (revision brief #6). Five even
+ * bins to the 95th percentile so a few very green/built cells don't wash out
+ * the ramp; darkness = more of the field, single hue (§8).
+ */
+export function buildHexScale(
+  values: number[],
+  hue: string,
+): { colors: string[]; breaks: number[] } {
+  const sorted = [...values].sort((a, b) => a - b)
+  const p95 = sorted[Math.floor(sorted.length * 0.95)] || 1
+  const top = Math.max(0.1, niceStep(p95 / 5) * 5)
+  const breaks = Array.from({ length: 6 }, (_, i) => (i * top) / 5)
+  return { colors: sequentialRamp(hue), breaks }
 }
 
 /**

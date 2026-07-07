@@ -71,6 +71,22 @@ export async function validate(): Promise<void> {
   const { size: urbanSize } = await stat(urbanPath)
   assert(urbanSize <= MAX_URBAN_BYTES, `urban.topojson is ${urbanSize} bytes (> ${MAX_URBAN_BYTES})`)
 
+  const hexes = JSON.parse(await readFile(path.join(OUT_DIR, 'hexes.json'), 'utf8')) as {
+    features: { properties: { arr: number; vegShare: number; builtShare: number } }[]
+  }
+  assert(
+    hexes.features.length > 800 && hexes.features.length < 3000,
+    `hex count ${hexes.features.length} outside expected range`,
+  )
+  for (const f of hexes.features.slice(0, 500)) {
+    const p = f.properties
+    assert(p.vegShare >= 0 && p.vegShare <= 1, `vegShare out of range: ${p.vegShare}`)
+    assert(p.builtShare >= 0 && p.builtShare <= 1, `builtShare out of range: ${p.builtShare}`)
+    assert(p.arr >= 1 && p.arr <= 20, `hex arr out of range: ${p.arr}`)
+  }
+  const meanVeg = hexes.features.reduce((s, f) => s + f.properties.vegShare, 0) / hexes.features.length
+  assert(meanVeg > 0.05 && meanVeg < 0.45, `citywide mean vegShare ${meanVeg.toFixed(3)} implausible`)
+
   const baseline = JSON.parse(await readFile(path.join(OUT_DIR, 'baseline.json'), 'utf8')) as {
     arrondissements: { code: number; population: { value: number; sourceId: string } }[]
     sources: Record<string, { retrievedAt: string | null; dataYear: string; license: string }>
@@ -94,6 +110,9 @@ export async function validate(): Promise<void> {
     `  ✓ 20 arrondissements, 80 quartiers, ${water.length} water features, ${ppri.length} PPRI zone categories`,
   )
   console.log(`  ✓ figure-ground: ${buildings.length} building envelopes, ${streets.length} street axes`)
+  console.log(
+    `  ✓ ${hexes.features.length} hex cells, mean vegetation share ${(meanVeg * 100).toFixed(1)} %`,
+  )
   console.log(`  ✓ paris.topojson ${(size / 1024).toFixed(0)} KiB, urban.topojson ${(urbanSize / 1024).toFixed(0)} KiB`)
   console.log(`  ✓ population total ${totalPop.toLocaleString('en')} (2023, INSEE)`)
   console.log(`  ✓ all ${SOURCES.length} sources carry publisher/year/license/retrievedAt`)

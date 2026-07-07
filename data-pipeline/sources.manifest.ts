@@ -18,7 +18,7 @@ export interface SourceEntry {
   /** Year (or span) of the underlying data, not of retrieval. */
   dataYear: string
   license: string
-  format: 'geojson' | 'zip' | 'json' | 'arcgis'
+  format: 'geojson' | 'zip' | 'json' | 'arcgis' | 'geotiff'
   /** Which pipeline output this feeds. */
   role: string
   /** Optional WHERE clause for `arcgis` sources. */
@@ -109,6 +109,20 @@ export const SOURCES: SourceEntry[] = [
     role: 'urban.topojson#streets',
     notes:
       'Street network restricted to hierarchy levels 1–2 (major and secondary axes, ~9k of 25k segments) for atlas legibility; local streets read as figure-ground voids.',
+  },
+  {
+    id: 'vegetation-height',
+    title: 'Hauteur de la végétation 2021 (MNE-MNT)',
+    publisher: 'APUR — Atelier Parisien d\'Urbanisme (opendata.apur.org)',
+    infoUrl: 'https://opendata.apur.org/datasets/Apur::hauteur-vegetation-2021/about',
+    downloadUrl:
+      'https://carto2.apur.org/apur/rest/services/OPENDATA/HAUTEUR_VEGETATION_2021/ImageServer/exportImage?bbox=2.2242,48.8156,2.4699,48.9022&bboxSR=4326&imageSR=4326&size=2000,1420&format=tiff&pixelType=F32&noData=0&interpolation=RSP_NearestNeighbor&f=image',
+    dataYear: '2021',
+    license: 'ODbL-1.0',
+    format: 'geotiff',
+    role: 'hexes.json#vegShare',
+    notes:
+      'Vegetation height raster (photogrammetric MNE−MNT), nearest-neighbour export at ≈6 m/px for hex aggregation. A cell counts as vegetation when 3 m ≤ height ≤ 35 m; the upper cap discards building-edge artifacts (values to ~1000 m) present in the unmasked surface model. At the pixel level the citywide ≥3 m share (≈19 %) sits close to the independently measured canopy index (17.6 %), which calibrates the threshold; the hex layer is used for relative within-arrondissement structure, not as an absolute canopy figure. Chosen over the Paris Data tree registry, which currently exposes only a ~1.8k subset of its historical ~210k records.',
   },
   {
     id: 'insee-population',

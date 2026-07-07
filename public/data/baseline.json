@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-05T18:55:35.962Z",
+  "generatedAt": "2026-07-06T18:34:35.217Z",
   "unit": "Ville de Paris intra-muros — 20 arrondissements",
   "arrondissements": [
     {
@@ -330,6 +330,15 @@
       "license": "ODbL-1.0",
       "retrievedAt": "2026-07-05T16:03:07.909Z",
       "notes": "Street network restricted to hierarchy levels 1–2 (major and secondary axes, ~9k of 25k segments) for atlas legibility; local streets read as figure-ground voids."
+    },
+    "vegetation-height": {
+      "title": "Hauteur de la végétation 2021 (MNE-MNT)",
+      "publisher": "APUR — Atelier Parisien d'Urbanisme (opendata.apur.org)",
+      "infoUrl": "https://opendata.apur.org/datasets/Apur::hauteur-vegetation-2021/about",
+      "dataYear": "2021",
+      "license": "ODbL-1.0",
+      "retrievedAt": "2026-07-06T18:29:47.138Z",
+      "notes": "Vegetation height raster (photogrammetric MNE−MNT), nearest-neighbour export at ≈6 m/px for hex aggregation. A cell counts as tree canopy when 3 m ≤ height ≤ 35 m; the upper cap discards building-edge artifacts (values to ~1000 m) present in the unmasked surface model. The resulting citywide share (≈19 %) matches the independently measured canopy index (17.6 %). Chosen over the Paris Data tree registry, which currently exposes only a ~1.8k subset of its historical ~210k records."
     },
     "insee-population": {
       "title": "Populations de référence 2023 — fichier d'ensemble",

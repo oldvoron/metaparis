@@ -14,6 +14,15 @@ export interface ChoroplethState {
   zero: boolean
 }
 
+export interface HexView {
+  /** Which measured hex property to encode. */
+  field: 'vegShare' | 'builtShare'
+  /** Bin fill colours, light → dark. */
+  colors: string[]
+  /** Bin boundaries (length 6) over the 0..1 field values. */
+  breaks: number[]
+}
+
 interface MapViewProps {
   layers: ParisLayers
   selected: number | null
@@ -21,6 +30,8 @@ interface MapViewProps {
   choropleth: ChoroplethState | null
   /** Projected canopy level (% of area, midpoint) per arrondissement — drives the tree-density dots (§8). */
   canopyByArr?: Record<number, number>
+  /** Hex-resolution overlay (revision brief #6): measured within-arrondissement structure. */
+  hexView?: HexView | null
   /** Axonometric mode (§10): tilts the camera and extrudes quartier blocks. */
   axonometric?: boolean
   /** Schematic block height in metres per arrondissement (axonometric mode). */
@@ -47,6 +58,7 @@ export default function MapView({
   onSelect,
   choropleth,
   canopyByArr,
+  hexView,
   axonometric = false,
   extrusionByArr,
   onMapReady,
@@ -78,9 +90,6 @@ export default function MapView({
       dragRotate: false,
     })
     map.touchZoomRotate.disableRotation()
-    if (import.meta.env.DEV) {
-      ;(window as unknown as { __map?: maplibregl.Map }).__map = map
-    }
     map.addControl(
       new maplibregl.AttributionControl({
         compact: true,
@@ -89,10 +98,28 @@ export default function MapView({
     )
     mapRef.current = map
 
-    map.on('load', () => {
-      // The flex container may have settled after construction; refit.
+    // The map lives in a flex column that can be 0-height at construction time
+    // (the scrubber sibling settles a frame later). Refit whenever the
+    // container gains real size until Paris is framed, then stop.
+    let framed = false
+    const container = containerRef.current
+    const ro = new ResizeObserver(() => {
+      const { width, height } = container.getBoundingClientRect()
+      if (width < 20 || height < 20) return
       map.resize()
-      map.fitBounds(PARIS_BOUNDS, { padding: 24, duration: 0 })
+      if (!framed) {
+        map.fitBounds(PARIS_BOUNDS, { padding: 24, duration: 0 })
+        framed = true
+      }
+    })
+    ro.observe(container)
+
+    map.on('load', () => {
+      map.resize()
+      if (!framed) {
+        map.fitBounds(PARIS_BOUNDS, { padding: 24, duration: 0 })
+        framed = true
+      }
       map.addSource('ppri', { type: 'geojson', data: layers.ppri })
       map.addSource('water', { type: 'geojson', data: layers.water })
       map.addSource('quartiers', { type: 'geojson', data: layers.quartiers })
@@ -166,6 +193,22 @@ export default function MapView({
           'circle-opacity': 0.35,
         },
       })
+      // Hex overlay (revision brief #6): measured within-arrondissement structure.
+      map.addSource('hexes', { type: 'geojson', data: layers.hexes })
+      map.addLayer({
+        id: 'hex-fill',
+        type: 'fill',
+        source: 'hexes',
+        layout: { visibility: 'none' },
+        paint: { 'fill-color': palette.block, 'fill-opacity': 0.92 },
+      })
+      map.addLayer({
+        id: 'hex-line',
+        type: 'line',
+        source: 'hexes',
+        layout: { visibility: 'none' },
+        paint: { 'line-color': palette.paper, 'line-width': 0.4 },
+      })
       // Indicator choropleth: binned single-hue sequential fill (§8, revision #6).
       map.addLayer({
         id: 'arr-impact',
@@ -226,9 +269,15 @@ export default function MapView({
       styleReadyRef.current = true
       map.fire('metaparis.ready')
       onMapReadyRef.current?.(map)
+      // Expose the live, loaded map for verification (points to this instance only).
+      if (import.meta.env.DEV) {
+        ;(window as unknown as { __map?: maplibregl.Map }).__map = map
+      }
     })
 
     return () => {
+      styleReadyRef.current = false
+      ro.disconnect()
       map.remove()
       mapRef.current = null
     }
@@ -281,6 +330,30 @@ export default function MapView({
     if (styleReadyRef.current) apply()
     else map.once('metaparis.ready', apply)
   }, [choropleth])
+
+  // Hex overlay: bin the (measured field × per-arrondissement scenario factor)
+  // with a step expression, and hide the arrondissement choropleth while active.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    const apply = () => {
+      const on = !!hexView
+      map.setLayoutProperty('hex-fill', 'visibility', on ? 'visible' : 'none')
+      map.setLayoutProperty('hex-line', 'visibility', on ? 'visible' : 'none')
+      map.setLayoutProperty('canopy-dots', 'visibility', on ? 'none' : 'visible')
+      // In hex mode the cells are the primary layer: mute the figure-ground
+      // underneath so the sequential fill reads clearly on paper.
+      map.setLayoutProperty('building-fill', 'visibility', on ? 'none' : 'visible')
+      map.setLayoutProperty('street-line', 'visibility', on ? 'none' : 'visible')
+      if (on) {
+        const step: unknown[] = ['step', ['get', hexView.field], hexView.colors[0]]
+        for (let i = 1; i < 5; i++) step.push(hexView.breaks[i], hexView.colors[i])
+        map.setPaintProperty('hex-fill', 'fill-color', step as never)
+      }
+    }
+    if (styleReadyRef.current) apply()
+    else map.once('metaparis.ready', apply)
+  }, [hexView])
 
   // Dot opacity tracks the projected canopy level per arrondissement:
   // 14 % of area → nearly invisible, 30 % → prominent. Monochrome intensity (§8).
