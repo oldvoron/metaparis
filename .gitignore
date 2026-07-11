@@ -3,3 +3,6 @@ dist/
 data-pipeline/raw/
 *.log
 .DS_Store
+.env
+*.zip
+*.tiff
