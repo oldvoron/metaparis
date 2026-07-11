@@ -1142,3 +1142,69 @@ body {
 .reflexivity-shock-desc {
   color: var(--graphite-soft);
 }
+
+/* demo / conference mode (revision v2 §2) */
+.demo-button {
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--graphite);
+  font: inherit;
+  font-size: 0.74rem;
+  padding: 0.2rem 0.7rem;
+  cursor: pointer;
+  color: var(--graphite);
+}
+
+.demo-button + .compare-button {
+  margin-left: 0.5rem;
+}
+
+.demo-button:hover,
+.demo-button-on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* The dark palette is applied via CSS variables on .app-demo; a few accents get
+   a glow so the presentation skin reads as "command center" without switching
+   the single-hue indicator logic. */
+.app-demo {
+  background: var(--paper);
+}
+
+.app-demo .app-header {
+  box-shadow: 0 1px 12px rgba(0, 0, 0, 0.4);
+}
+
+.app-demo .demo-button-on {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.app-demo .package-active .package-button,
+.app-demo .indicator-card-active {
+  text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.app-demo .indicator-card-active {
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.app-demo .time-play,
+.app-demo .axo-toggle,
+.app-demo .hex-toggle {
+  background: var(--paper-shade);
+}
+
+@keyframes demo-scrubber-pulse {
+  0%, 100% { box-shadow: 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); }
+  50% { box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent); }
+}
+
+.app-demo .scrubber-bar {
+  animation: demo-scrubber-pulse 3s ease-in-out infinite;
+}
+
+.app-demo input[type='range'] {
+  accent-color: var(--accent);
+}

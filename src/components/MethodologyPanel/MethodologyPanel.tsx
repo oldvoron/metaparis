@@ -76,7 +76,10 @@ export default function MethodologyPanel({ baseline, onClose }: MethodologyPanel
             debate and is simulated under the same coefficient discipline as every other. The
             composite behind the gaining/losing layer covers only physical exposures (air, heat,
             canopy, flood); modal shares are deliberately excluded from it, because ranking modal
-            shift would itself take a side.
+            shift would itself take a side. The Composite map layer keeps this spatial,
+            physical-exposure definition; the governance dimension is reported separately in the
+            Governance &amp; reflexivity panel as a citywide radar footprint, not mapped
+            per-arrondissement.
           </p>
         </section>
 

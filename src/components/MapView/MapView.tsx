@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { palette, indicatorHues } from '../../theme/tokens'
+import { palette, demoPalette, indicatorHues } from '../../theme/tokens'
 import type { ParisLayers } from '../../lib/loadData'
 import { buildCanopyDots } from '../../lib/canopyDots'
 
@@ -36,6 +36,8 @@ interface MapViewProps {
   axonometric?: boolean
   /** Schematic block height in metres per arrondissement (axonometric mode). */
   extrusionByArr?: Record<number, number>
+  /** Demo / conference skin (revision v2 §2): dark background, glowing Seine. */
+  demoMode?: boolean
   /** Exposes the map instance (camera sync in compare mode). */
   onMapReady?: (map: maplibregl.Map) => void
 }
@@ -61,6 +63,7 @@ export default function MapView({
   hexView,
   axonometric = false,
   extrusionByArr,
+  demoMode = false,
   onMapReady,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -284,6 +287,45 @@ export default function MapView({
     // Layers arrive once via App's single load; the map is built once around them.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layers])
+
+  // Demo / conference skin (revision v2 §2): swap the atlas palette for a dark
+  // command-center one and pulse a glow on the Seine. Indicator choropleth
+  // colours are NOT touched — encoding stays one neutral hue per indicator.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    let raf = 0
+    const apply = () => {
+      const p = demoMode ? demoPalette : palette
+      map.setPaintProperty('background', 'background-color', p.paper)
+      map.setPaintProperty('building-fill', 'fill-color', p.block)
+      map.setPaintProperty('quartier-line', 'line-color', p.graphiteSoft)
+      map.setPaintProperty('street-line', 'line-color', p.graphiteSoft)
+      map.setPaintProperty('arr-line', 'line-color', p.graphite)
+      map.setPaintProperty('ppri-fill', 'fill-color', p.flood)
+      map.setPaintProperty('canopy-dots', 'circle-color', indicatorHues.canopyCover)
+      map.setPaintProperty('water-fill', 'fill-color', p.water)
+      if (demoMode) {
+        map.setPaintProperty('canopy-dots', 'circle-opacity', 0.55)
+        // Gentle opacity pulse on the Seine — the glow *technique*, kept subtle.
+        const t0 = performance.now()
+        const pulse = () => {
+          const m = mapRef.current
+          if (!m || !styleReadyRef.current) return
+          const v = 0.7 + 0.25 * (0.5 + 0.5 * Math.sin((performance.now() - t0) / 900))
+          m.setPaintProperty('water-fill', 'fill-opacity', v)
+          raf = requestAnimationFrame(pulse)
+        }
+        raf = requestAnimationFrame(pulse)
+      } else {
+        map.setPaintProperty('canopy-dots', 'circle-opacity', 0.35)
+        map.setPaintProperty('water-fill', 'fill-opacity', 0.9)
+      }
+    }
+    if (styleReadyRef.current) apply()
+    else map.once('metaparis.ready', apply)
+    return () => cancelAnimationFrame(raf)
+  }, [demoMode])
 
   useEffect(() => {
     const map = mapRef.current

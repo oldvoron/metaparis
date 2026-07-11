@@ -44,18 +44,43 @@ export const indicatorHues = {
   composite: '#75687e',
 } as const
 
+/**
+ * Demo / conference mode (revision v2 §2): a dark "command-center" skin for
+ * presentation contexts. The glow/pulse *technique* is adopted; the reference
+ * images' evaluative multi-hue logic is NOT — indicator encoding stays one
+ * neutral hue per indicator even here. This is a presentation skin, an
+ * explicit user toggle, never the default the tool's credibility rests on.
+ */
+export const demoPalette = {
+  paper: '#12161b',
+  paperShade: '#1b212a',
+  graphite: '#e6ebef',
+  graphiteSoft: '#7d8996',
+  accent: '#5fd0a8',
+  block: '#2a333d',
+  water: '#3fa7c4',
+  flood: '#2f4a57',
+} as const
+
 export const typography = {
   interface: "'Helvetica Neue', 'Arial', sans-serif",
   data: "'SF Mono', 'Menlo', 'Consolas', monospace",
 } as const
 
-/** CSS custom properties mirroring the tokens, injected once at the app root. */
-export const cssVariables: Record<string, string> = {
-  '--paper': palette.paper,
-  '--paper-shade': palette.paperShade,
-  '--graphite': palette.graphite,
-  '--graphite-soft': palette.graphiteSoft,
-  '--accent': palette.accent,
-  '--font-interface': typography.interface,
-  '--font-data': typography.data,
+type Palette = { [K in keyof typeof palette]: string }
+
+/** CSS custom properties mirroring a palette, injected at the app root. */
+function toVars(p: Palette): Record<string, string> {
+  return {
+    '--paper': p.paper,
+    '--paper-shade': p.paperShade,
+    '--graphite': p.graphite,
+    '--graphite-soft': p.graphiteSoft,
+    '--accent': p.accent,
+    '--font-interface': typography.interface,
+    '--font-data': typography.data,
+  }
 }
+
+export const cssVariables = toVars(palette)
+export const demoCssVariables = toVars(demoPalette)

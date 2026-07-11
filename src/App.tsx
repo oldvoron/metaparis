@@ -20,7 +20,7 @@ import type { Baseline } from './lib/types'
 import { applyScenario } from './scenario-engine/engine'
 import { FREE_MODE_ID, PACKAGES } from './scenario-engine/packages'
 import type { EngineContext, ScenarioParams } from './scenario-engine/types'
-import { cssVariables, indicatorHues } from './theme/tokens'
+import { cssVariables, demoCssVariables, indicatorHues } from './theme/tokens'
 import './styles.css'
 
 interface LoadedData {
@@ -43,6 +43,7 @@ export default function App() {
   const [hexResolution, setHexResolution] = useState(false)
   const [reflexivityOpen, setReflexivityOpen] = useState(false)
   const [shockSeed, setShockSeed] = useState(1)
+  const [demoMode, setDemoMode] = useState(false)
 
   const shockSchedule = useMemo(() => buildShockSchedule(shockSeed), [shockSeed])
 
@@ -52,13 +53,15 @@ export default function App() {
       .catch((e: Error) => setError(e.message))
   }, [])
 
-  // Mirror the design tokens onto :root so portaled popovers (InfoTip) resolve
-  // the same CSS variables even though they render outside .app (§1.1).
+  // Mirror the active palette onto :root so portaled popovers (InfoTip) resolve
+  // the same CSS variables even though they render outside .app (§1.1), and so
+  // demo mode (§2) restyles them too.
   useEffect(() => {
-    for (const [k, v] of Object.entries(cssVariables)) {
+    const vars = demoMode ? demoCssVariables : cssVariables
+    for (const [k, v] of Object.entries(vars)) {
       document.documentElement.style.setProperty(k, v)
     }
-  }, [])
+  }, [demoMode])
 
   const engineContext = useMemo<EngineContext>(() => {
     if (!data) return {}
@@ -142,12 +145,21 @@ export default function App() {
   }
 
   return (
-    <div className="app" style={cssVariables as React.CSSProperties}>
+    <div
+      className={`app${demoMode ? ' app-demo' : ''}`}
+      style={(demoMode ? demoCssVariables : cssVariables) as React.CSSProperties}
+    >
       <header className="app-header">
         <h1>Métaparis</h1>
         <span className="subtitle">
           scenario instrument · Ville de Paris intra-muros · horizon 2050 · all values are ranges
         </span>
+        <button
+          className={`demo-button${demoMode ? ' demo-button-on' : ''}`}
+          onClick={() => setDemoMode((v) => !v)}
+        >
+          {demoMode ? 'Analytical view' : 'Demo mode'}
+        </button>
         <button className="compare-button" onClick={() => setCompareMode((v) => !v)}>
           {compareMode ? 'Single view' : 'Compare scenarios'}
         </button>
@@ -179,6 +191,7 @@ export default function App() {
             engineContext={engineContext}
             year={year}
             onYearChange={setYear}
+            demoMode={demoMode}
             currentParams={params}
             currentLabel={
               PACKAGES.find((p) => p.id === packageId)?.name ??
@@ -212,6 +225,7 @@ export default function App() {
                   hexView={hexView}
                   axonometric={axonometric}
                   extrusionByArr={extrusionByArr}
+                  demoMode={demoMode}
                 />
                 {hexView ? (
                   <MapLegend

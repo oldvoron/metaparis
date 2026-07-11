@@ -117,7 +117,9 @@ export default function ReflexivityPanel({
             <p className="reflexivity-footprint">
               Radar footprint <span className="data-value">{(footprint * 100).toFixed(0)}%</span>
               <span className="reflexivity-footprint-note">
-                area of the pentagon vs. maximum — a candidate definition for the Composite map layer
+                area of the pentagon vs. maximum — a citywide governance summary. The Composite map
+                layer keeps its spatial, physical-exposure definition; this footprint is the
+                institutional counterpart, deliberately not mapped per-arrondissement.
               </span>
             </p>
           </div>

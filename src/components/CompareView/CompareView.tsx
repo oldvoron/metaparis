@@ -19,6 +19,7 @@ interface CompareViewProps {
   engineContext: EngineContext
   year: number
   onYearChange: (year: number) => void
+  demoMode?: boolean
   /** The configuration currently loaded in single view (may be free-mode). */
   currentParams: ScenarioParams
   currentLabel: string
@@ -64,6 +65,7 @@ export default function CompareView({
   engineContext,
   year,
   onYearChange,
+  demoMode = false,
   currentParams,
   currentLabel,
 }: CompareViewProps) {
@@ -171,6 +173,7 @@ export default function CompareView({
                 onSelect={() => {}}
                 choropleth={choro}
                 canopyByArr={canopyByArr(result)}
+                demoMode={demoMode}
                 onMapReady={registerMap(i)}
               />
               {summary(result)}
