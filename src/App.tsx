@@ -46,6 +46,14 @@ export default function App() {
       .catch((e: Error) => setError(e.message))
   }, [])
 
+  // Mirror the design tokens onto :root so portaled popovers (InfoTip) resolve
+  // the same CSS variables even though they render outside .app (§1.1).
+  useEffect(() => {
+    for (const [k, v] of Object.entries(cssVariables)) {
+      document.documentElement.style.setProperty(k, v)
+    }
+  }, [])
+
   const engineContext = useMemo<EngineContext>(() => {
     if (!data) return {}
     const flood = data.baseline.citywide.floodExposure
@@ -163,48 +171,58 @@ export default function App() {
         {data && !compareMode && (
           <>
             <div className="left-panel">
-              <ScenarioPackageSelector activeId={packageId} onSelect={selectPackage} />
-              <ParameterPanel params={params} onChange={changeParams} />
+              <div className="left-panel-pinned">
+                <ScenarioPackageSelector activeId={packageId} onSelect={selectPackage} />
+              </div>
+              <div className="left-panel-scroll">
+                <ParameterPanel params={params} onChange={changeParams} />
+              </div>
             </div>
-            <div className="map-wrap">
-              <MapView
-                layers={data.layers}
-                selected={selected}
-                onSelect={setSelected}
-                choropleth={hexView ? null : choroplethScale}
-                canopyByArr={canopyByArr}
-                hexView={hexView}
-                axonometric={axonometric}
-                extrusionByArr={extrusionByArr}
-              />
-              {hexView ? (
-                <MapLegend
-                  scale={{
-                    label: hexMetric === 'canopyCover' ? 'Canopy (measured, hex)' : 'Built density (measured, hex)',
-                    unit: hexView.field === 'vegShare' ? 'share ≥3 m veg' : 'share built',
-                    colors: hexView.colors,
-                    breaks: hexView.breaks,
-                    binOf: {},
-                    zero: false,
-                    hue: '',
-                  }}
-                  absolute
+            <div className="center-column">
+              {/* Clean scrubber bar above the map (matches compare-mode layout,
+                  revision v2 §1.2) so it never collides with the map legend. */}
+              <div className="scrubber-bar">
+                <TimeScrubber year={year} onChange={setYear} />
+              </div>
+              <div className="map-wrap">
+                <MapView
+                  layers={data.layers}
+                  selected={selected}
+                  onSelect={setSelected}
+                  choropleth={hexView ? null : choroplethScale}
+                  canopyByArr={canopyByArr}
+                  hexView={hexView}
+                  axonometric={axonometric}
+                  extrusionByArr={extrusionByArr}
                 />
-              ) : (
-                choroplethScale && <MapLegend scale={choroplethScale} />
-              )}
-              {hexMetric && (
-                <button className="hex-toggle" onClick={() => setHexResolution((v) => !v)}>
-                  {hexResolution ? 'Arrondissement view' : 'Hex view'}
+                {hexView ? (
+                  <MapLegend
+                    scale={{
+                      label: hexMetric === 'canopyCover' ? 'Canopy (measured, hex)' : 'Built density (measured, hex)',
+                      unit: hexView.field === 'vegShare' ? 'share ≥3 m veg' : 'share built',
+                      colors: hexView.colors,
+                      breaks: hexView.breaks,
+                      binOf: {},
+                      zero: false,
+                      hue: '',
+                    }}
+                    absolute
+                  />
+                ) : (
+                  choroplethScale && <MapLegend scale={choroplethScale} />
+                )}
+                {hexMetric && (
+                  <button className="hex-toggle" onClick={() => setHexResolution((v) => !v)}>
+                    {hexResolution ? 'Arrondissement view' : 'Hex view'}
+                  </button>
+                )}
+                <button className="axo-toggle" onClick={() => setAxonometric((v) => !v)}>
+                  {axonometric ? 'Plan view' : 'Axonometric'}
                 </button>
-              )}
-              <button className="axo-toggle" onClick={() => setAxonometric((v) => !v)}>
-                {axonometric ? 'Plan view' : 'Axonometric'}
-              </button>
-              {axonometric && (
-                <span className="axo-note">schematic quartier volumes — not a building reconstruction</span>
-              )}
-              <TimeScrubber year={year} onChange={setYear} />
+                {axonometric && (
+                  <span className="axo-note">schematic quartier volumes — not a building reconstruction</span>
+                )}
+              </div>
             </div>
             <div className="right-panel">
               <IndicatorDashboard
