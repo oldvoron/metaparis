@@ -17,6 +17,8 @@ export const PARAMETERS: ParameterDef[] = [
     baseline: 15,
     description:
       'Share of the central area covered by traffic-restriction instruments (ZFE stages, limited-traffic zones).',
+    spatialNote:
+      'This instrument is centre-scoped: its effects concentrate in the historic core and taper toward the periphery. A near-flat outer ring on the map is the correct reflection of a centre-only intervention, not a modelling gap.',
   },
   {
     id: 'cyclingNetwork',

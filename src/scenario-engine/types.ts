@@ -48,6 +48,8 @@ export interface ParameterDef {
   /** Status-quo value the deltas are computed against. */
   baseline: number
   description: string
+  /** Optional caveat on how the effect distributes over space (revision v2 §1.4). */
+  spatialNote?: string
 }
 
 /** Top-level indicators (spec §5). Modal split is decomposed into shares. */
@@ -79,6 +81,8 @@ export interface IndicatorDef {
    */
   compositeDirection: -1 | 0 | 1
   description: string
+  /** Optional caveat on how the effect distributes over space (revision v2 §1.4). */
+  spatialNote?: string
 }
 
 /**

@@ -30,6 +30,7 @@ export default function ParameterPanel({ params, onChange }: ParameterPanelProps
                   <InfoTip
                     definition={p.description}
                     baseline={`Baseline (status quo): ${p.baseline} ${p.unit}`}
+                    note={p.spatialNote}
                   />
                 </span>
                 <span className="param-value data-value">

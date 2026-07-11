@@ -87,6 +87,7 @@ export default function IndicatorDashboard({ result, year, mapMetric, onSelectMe
         confidence={def.baselineConfidence}
         source={def.baselineSource}
         baseline={`Baseline: ${def.baseline} ${def.unit}`}
+        note={def.spatialNote}
       />
     )
   }

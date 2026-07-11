@@ -74,6 +74,8 @@ export const INDICATORS: IndicatorDef[] = [
     baselineConfidence: 'measured',
     description:
       'NO₂/PM2.5 composite relative to the 2025 baseline year. Lower values mean lower concentrations; the tool does not colour this as better or worse.',
+    spatialNote:
+      'Largely driven by the centre-scoped car-restriction instrument, so change concentrates in the historic core; a near-flat periphery is expected, not a modelling gap.',
   },
   {
     id: 'heatIsland',
