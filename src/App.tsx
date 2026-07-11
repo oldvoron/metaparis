@@ -10,9 +10,11 @@ import IndicatorDashboard, {
   type MapMetric,
 } from './components/IndicatorDashboard/IndicatorDashboard'
 import MethodologyPanel from './components/MethodologyPanel/MethodologyPanel'
+import ReflexivityPanel from './components/ReflexivityPanel/ReflexivityPanel'
 import CompareView from './components/CompareView/CompareView'
 import TimeScrubber from './components/TimeScrubber/TimeScrubber'
 import { HORIZON_YEAR } from './scenario-engine/temporal'
+import { buildShockSchedule } from './scenario-engine/reflexivity'
 import { loadParisLayers, loadBaseline, type ParisLayers } from './lib/loadData'
 import type { Baseline } from './lib/types'
 import { applyScenario } from './scenario-engine/engine'
@@ -39,6 +41,10 @@ export default function App() {
   const [compareMode, setCompareMode] = useState(false)
   const [year, setYear] = useState(HORIZON_YEAR)
   const [hexResolution, setHexResolution] = useState(false)
+  const [reflexivityOpen, setReflexivityOpen] = useState(false)
+  const [shockSeed, setShockSeed] = useState(1)
+
+  const shockSchedule = useMemo(() => buildShockSchedule(shockSeed), [shockSeed])
 
   useEffect(() => {
     Promise.all([loadParisLayers(), loadBaseline()])
@@ -145,12 +151,24 @@ export default function App() {
         <button className="compare-button" onClick={() => setCompareMode((v) => !v)}>
           {compareMode ? 'Single view' : 'Compare scenarios'}
         </button>
+        <button className="methodology-button" onClick={() => setReflexivityOpen(true)}>
+          Governance &amp; reflexivity
+        </button>
         <button className="methodology-button" onClick={() => setMethodologyOpen(true)}>
           Methodology &amp; sources
         </button>
       </header>
       {methodologyOpen && data && (
         <MethodologyPanel baseline={data.baseline} onClose={() => setMethodologyOpen(false)} />
+      )}
+      {reflexivityOpen && (
+        <ReflexivityPanel
+          params={params}
+          year={year}
+          schedule={shockSchedule}
+          onReshuffle={() => setShockSeed((s) => s + 1)}
+          onClose={() => setReflexivityOpen(false)}
+        />
       )}
       <div className="app-body">
         {error && <p className="app-status">Failed to load data: {error}</p>}
