@@ -913,6 +913,25 @@ body {
   font-size: 0.72rem;
   padding: 0.15rem 0.6rem;
   cursor: pointer;
+  color: var(--graphite);
+}
+
+.methodology-close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Dark mode: match the muted-glow control language, not a plain outlined box. */
+.app-demo .methodology-close {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.app-demo .methodology-close:hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 .methodology-panel section {

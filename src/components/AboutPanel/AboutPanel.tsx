@@ -19,22 +19,22 @@ export default function AboutPanel({ onClose }: AboutPanelProps) {
         </header>
 
         <p>
-          Métaparis is an independent personal research project. It is <strong>not</strong> an
-          official Ville de Paris, Métropole du Grand Paris, or other institutional tool, and
-          nothing in it should be read as a public position of any planning authority.
+          Métaparis is an independent personal research project by Vasilii Kurian. It is{' '}
+          <strong>not</strong> an official Ville de Paris, Métropole du Grand Paris, or other
+          institutional tool, and nothing in it should be read as a public position of any planning
+          authority.
         </p>
         <p>
-          It is built as part of an academic research programme on <em>metaplanning</em> — the study
-          of how planning systems themselves are designed, governed, observed, and made legible. The
-          instrument is a demonstrator within that programme: a way to make the grammar of planning
-          instruments explorable rather than an attempt to predict Paris in 2050.
+          It is built as part of an academic research project on how planning systems themselves are
+          designed and governed. The instrument is a way to make the workings of planning
+          instruments explorable, rather than an attempt to predict Paris in 2050.
         </p>
         <p>
           For the details of where each number comes from — sources, years, and confidence
           qualifiers — see the separate <strong>Methodology &amp; sources</strong> panel.
         </p>
         <p className="about-contact">
-          Contact: <a href="mailto:CONTACT_EMAIL_PLACEHOLDER">CONTACT_EMAIL_PLACEHOLDER</a>
+          Contact: <a href="mailto:vasiliikurian@gmail.com">vasiliikurian@gmail.com</a>
         </p>
       </div>
     </div>
