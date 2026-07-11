@@ -27,7 +27,8 @@ body {
 .app-header {
   display: flex;
   align-items: baseline;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
   padding: 0.7rem 1.2rem;
   border-bottom: 1px solid var(--graphite);
 }
@@ -43,6 +44,7 @@ body {
 .app-header .subtitle {
   font-size: 0.8rem;
   color: var(--graphite-soft);
+  margin-right: auto;
 }
 
 .app-body {
@@ -649,7 +651,6 @@ body {
 
 /* compare mode (§8) */
 .compare-button {
-  margin-left: auto;
   background: none;
   border: 1px solid var(--graphite);
   font: inherit;
@@ -858,7 +859,6 @@ body {
 
 /* methodology panel (§9) */
 .methodology-button {
-  margin-left: auto;
   background: none;
   border: 1px solid var(--graphite);
   font: inherit;
@@ -1143,9 +1143,8 @@ body {
   color: var(--graphite-soft);
 }
 
-/* demo / conference mode (revision v2 §2) */
+/* dark mode (revision v2 §2, relabelled) */
 .demo-button {
-  margin-left: auto;
   background: none;
   border: 1px solid var(--graphite);
   font: inherit;
@@ -1207,4 +1206,64 @@ body {
 
 .app-demo input[type='range'] {
   accent-color: var(--accent);
+}
+
+/* About + Instructions panels (task brief: About, Instructions, onboarding) */
+.about-panel {
+  max-width: 34rem;
+}
+
+.about-panel p {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  margin: 0 0 0.8rem;
+}
+
+.about-contact {
+  border-top: 1px solid var(--graphite-soft);
+  padding-top: 0.7rem;
+  font-family: var(--font-data);
+  font-size: 0.8rem;
+}
+
+.about-contact a {
+  color: var(--accent);
+}
+
+.instructions-panel {
+  max-width: 42rem;
+}
+
+.instructions-intro {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--graphite-soft);
+  margin: 0 0 0.9rem;
+}
+
+.instructions-list {
+  margin: 0;
+}
+
+.instructions-list dt {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: 0.9rem;
+}
+
+.instructions-list dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.instructions-onboard-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.3rem;
+  border-top: 1px solid var(--graphite);
+  padding-top: 0.9rem;
 }

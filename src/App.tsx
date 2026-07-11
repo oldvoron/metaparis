@@ -11,6 +11,8 @@ import IndicatorDashboard, {
 } from './components/IndicatorDashboard/IndicatorDashboard'
 import MethodologyPanel from './components/MethodologyPanel/MethodologyPanel'
 import ReflexivityPanel from './components/ReflexivityPanel/ReflexivityPanel'
+import AboutPanel from './components/AboutPanel/AboutPanel'
+import InstructionsPanel from './components/InstructionsPanel/InstructionsPanel'
 import CompareView from './components/CompareView/CompareView'
 import TimeScrubber from './components/TimeScrubber/TimeScrubber'
 import { HORIZON_YEAR } from './scenario-engine/temporal'
@@ -29,6 +31,7 @@ interface LoadedData {
 }
 
 const DEFAULT_PACKAGE = PACKAGES[0]
+const ONBOARDED_KEY = 'metaparis.onboarded.v1'
 
 export default function App() {
   const [data, setData] = useState<LoadedData | null>(null)
@@ -44,6 +47,21 @@ export default function App() {
   const [reflexivityOpen, setReflexivityOpen] = useState(false)
   const [shockSeed, setShockSeed] = useState(1)
   const [demoMode, setDemoMode] = useState(false)
+  const [aboutOpen, setAboutOpen] = useState(false)
+  const [instructionsOpen, setInstructionsOpen] = useState(false)
+  // First-load onboarding: show the guide once, then remember the dismissal.
+  const [onboardingOpen, setOnboardingOpen] = useState(
+    () => typeof localStorage !== 'undefined' && localStorage.getItem(ONBOARDED_KEY) !== '1',
+  )
+
+  const dismissOnboardingForever = () => {
+    try {
+      localStorage.setItem(ONBOARDED_KEY, '1')
+    } catch {
+      /* private mode / storage disabled — just close for this session */
+    }
+    setOnboardingOpen(false)
+  }
 
   const shockSchedule = useMemo(() => buildShockSchedule(shockSeed), [shockSeed])
 
@@ -158,10 +176,16 @@ export default function App() {
           className={`demo-button${demoMode ? ' demo-button-on' : ''}`}
           onClick={() => setDemoMode((v) => !v)}
         >
-          {demoMode ? 'Analytical view' : 'Demo mode'}
+          {demoMode ? 'Light mode' : 'Dark mode'}
         </button>
         <button className="compare-button" onClick={() => setCompareMode((v) => !v)}>
           {compareMode ? 'Single view' : 'Compare scenarios'}
+        </button>
+        <button className="methodology-button" onClick={() => setInstructionsOpen(true)}>
+          How to use this
+        </button>
+        <button className="methodology-button" onClick={() => setAboutOpen(true)}>
+          About
         </button>
         <button className="methodology-button" onClick={() => setReflexivityOpen(true)}>
           Governance &amp; reflexivity
@@ -170,6 +194,14 @@ export default function App() {
           Methodology &amp; sources
         </button>
       </header>
+      {aboutOpen && <AboutPanel onClose={() => setAboutOpen(false)} />}
+      {instructionsOpen && <InstructionsPanel onClose={() => setInstructionsOpen(false)} />}
+      {onboardingOpen && !instructionsOpen && (
+        <InstructionsPanel
+          onClose={() => setOnboardingOpen(false)}
+          onDismissForever={dismissOnboardingForever}
+        />
+      )}
       {methodologyOpen && data && (
         <MethodologyPanel baseline={data.baseline} onClose={() => setMethodologyOpen(false)} />
       )}
